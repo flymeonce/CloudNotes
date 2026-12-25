@@ -1,0 +1,13 @@
+.DS_Store
+build/
+DerivedData/
+.derived/
+.cache/
+.tmp/
+.probe-group*/
+*.xcuserstate
+xcuserdata/
+.swiftpm/
+build*.log
+test.log
+docs/_*

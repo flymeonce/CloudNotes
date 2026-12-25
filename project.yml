@@ -1,0 +1,152 @@
+name: Shixu
+
+options:
+  bundleIdPrefix: com.shixu
+  developmentLanguage: zh-Hans
+  deploymentTarget:
+    macOS: "14.0"
+  xcodeVersion: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  generateEmptyDirectories: false
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    MARKETING_VERSION: "1.0.4"
+    CURRENT_PROJECT_VERSION: "6"
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    ENABLE_HARDENED_RUNTIME: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+
+targets:
+  ShixuCore:
+    type: framework
+    platform: macOS
+    sources:
+      - path: ShixuCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shixu.todo.core
+        PRODUCT_NAME: ShixuCore
+        GENERATE_INFOPLIST_FILE: YES
+        DEFINES_MODULE: YES
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        INSTALL_PATH: "@rpath"
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks @loader_path/Frameworks"
+
+  Shixu:
+    type: application
+    platform: macOS
+    sources:
+      - path: Shixu
+      - path: SharedIntents
+    dependencies:
+      - target: ShixuCore
+        embed: true
+      - target: ShixuWidget
+        embed: true
+    info:
+      path: Shixu/Info.plist
+      properties:
+        CFBundleDisplayName: 云中札记
+        CFBundleName: 云中札记
+        CFBundleIconName: AppIcon
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSApplicationCategoryType: public.app-category.productivity
+        LSMinimumSystemVersion: "14.0"
+        NSHumanReadableCopyright: "© 2026 云中札记"
+        NSPrincipalClass: NSApplication
+        NSHighResolutionCapable: true
+        NSUserNotificationAlertStyle: alert
+        LSMultipleInstancesProhibited: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.shixu.todo
+            CFBundleURLSchemes:
+              - yunzhong
+        ShixuStorageMode: sharedFolder
+    entitlements:
+      path: Shixu/Shixu.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.temporary-exception.files.absolute-path.read-write:
+          - /Users/Shared/YunzhongZaji/
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shixu.todo
+        PRODUCT_NAME: 云中札记
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_PREVIEWS: YES
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+
+  ShixuWidget:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: ShixuWidget
+      - path: SharedIntents
+    dependencies:
+      - target: ShixuCore
+        embed: true
+    info:
+      path: ShixuWidget/Info.plist
+      properties:
+        CFBundleDisplayName: 云中札记小组件
+        CFBundleName: 云中札记
+        CFBundlePackageType: XPC!
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        ShixuStorageMode: sharedFolder
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ShixuWidget/ShixuWidget.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.temporary-exception.files.absolute-path.read-write:
+          - /Users/Shared/YunzhongZaji/
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shixu.todo.widget
+        PRODUCT_NAME: 云中札记Widget
+        PRODUCT_MODULE_NAME: ShixuWidget
+        SKIP_INSTALL: YES
+        APPLICATION_EXTENSION_API_ONLY: YES
+        GENERATE_INFOPLIST_FILE: NO
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../../../../Frameworks @executable_path/../Frameworks"
+
+  ShixuTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: ShixuTests
+    dependencies:
+      - target: ShixuCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.shixu.todo.tests
+        GENERATE_INFOPLIST_FILE: YES
+        LD_RUNPATH_SEARCH_PATHS: "@loader_path/../Frameworks @loader_path/../../../"
+
+schemes:
+  Shixu:
+    build:
+      targets:
+        Shixu: all
+        ShixuWidget: all
+        ShixuTests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - ShixuTests
+    archive:
+      config: Release

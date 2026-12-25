@@ -1,0 +1,400 @@
+import AppKit
+import SwiftUI
+
+// MARK: Window chrome
+
+/// A transparent background that lets the person drag the window from quiet header space.
+struct WindowDragArea: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView {
+        DraggingView()
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {}
+
+    private final class DraggingView: NSView {
+        override var mouseDownCanMoveWindow: Bool { true }
+    }
+}
+
+// MARK: Brand
+
+struct ShixuLogoMark: View {
+    var size: CGFloat = 32
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+                .fill(Color.shixuChalk)
+                .overlay(
+                    RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
+                        .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
+                )
+            GeometryReader { proxy in
+                let w = proxy.size.width
+                let h = proxy.size.height
+                Path { path in
+                    path.move(to: CGPoint(x: w * 0.25, y: h * 0.52))
+                    path.addLine(to: CGPoint(x: w * 0.43, y: h * 0.69))
+                    path.addLine(to: CGPoint(x: w * 0.75, y: h * 0.32))
+                }
+                .stroke(
+                    Color.shixuChalkInk,
+                    style: StrokeStyle(lineWidth: size * 0.115, lineCap: .round, lineJoin: .round)
+                )
+            }
+            Circle()
+                .fill(Color.shixuChalkInk)
+                .frame(width: size * 0.1, height: size * 0.1)
+                .offset(x: size * 0.32, y: -size * 0.31)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+struct EmptyStateArtwork: View {
+    var tint: Color = .shixuBrand
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(Color.shixuHairline, lineWidth: 1)
+                .frame(width: 88, height: 88)
+            Circle()
+                .trim(from: 0.05, to: 0.74)
+                .stroke(tint.opacity(0.7), style: StrokeStyle(lineWidth: 5, lineCap: .round))
+                .rotationEffect(.degrees(-64))
+                .frame(width: 64, height: 64)
+            Image(systemName: "checkmark")
+                .font(.system(size: 23, weight: .semibold))
+                .foregroundStyle(tint)
+            Circle()
+                .fill(Color.shixuAccent)
+                .frame(width: 10, height: 10)
+                .overlay(Circle().stroke(Color.shixuPaper, lineWidth: 2))
+                .offset(x: 32, y: -26)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+// MARK: Check control
+
+struct ShixuCheckButton: View {
+    let isOn: Bool
+    var tint: Color = .shixuBrand
+    var size: CGFloat = 21
+    var accessibilityLabel: String = "切换完成状态"
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle()
+                    .fill(isOn ? tint : Color.clear)
+                Circle()
+                    .strokeBorder(
+                        tint,
+                        lineWidth: 1.5
+                    )
+                if isOn {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: size * 0.48, weight: .bold))
+                        .foregroundStyle(Color.shixuAccentInk)
+                        .accessibilityHidden(true)
+                        .transition(.scale(scale: 0.5).combined(with: .opacity))
+                }
+            }
+            .frame(width: size, height: size)
+            .contentShape(Circle())
+            .scaleEffect(isHovering ? 1.06 : 1)
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .animation(.snappy(duration: 0.22), value: isOn)
+        .animation(.easeOut(duration: 0.12), value: isHovering)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(isOn ? "已完成" : "未完成")
+    }
+}
+
+// MARK: Buttons
+
+struct ShixuPrimaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ShixuPrimaryButtonBody(configuration: configuration)
+    }
+}
+
+private struct ShixuPrimaryButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovering = false
+
+    var body: some View {
+        configuration.label
+            .font(.shixuUI(size: 13, weight: .semibold))
+            .foregroundStyle(Color.shixuAccentInk)
+            .padding(.horizontal, 13)
+            .frame(height: 34)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(Color.shixuAccent.opacity(isEnabled ? 1 : 0.45))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(Color.white.opacity(isHovering ? 0.35 : 0.08), lineWidth: 1)
+                    )
+            )
+            .scaleEffect(configuration.isPressed ? 0.975 : 1)
+            .opacity(configuration.isPressed ? 0.9 : 1)
+            .onHover { isHovering = $0 }
+            .animation(.easeOut(duration: 0.14), value: isHovering)
+            .animation(.snappy(duration: 0.16), value: configuration.isPressed)
+    }
+}
+
+struct ShixuQuietButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ShixuQuietButtonBody(configuration: configuration)
+    }
+}
+
+private struct ShixuQuietButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isHovering = false
+
+    var body: some View {
+        configuration.label
+            .font(.shixuUI(size: 12.5, weight: .medium))
+            .foregroundStyle(Color.shixuInk.opacity(isEnabled ? 0.86 : 0.38))
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(isHovering ? Color.shixuSurface : Color.clear)
+            )
+            .opacity(configuration.isPressed ? 0.7 : 1)
+            .onHover { isHovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: isHovering)
+    }
+}
+
+struct ShixuIconButtonStyle: ButtonStyle {
+    var isDarkSurface = false
+    var size: CGFloat = 30
+
+    func makeBody(configuration: Configuration) -> some View {
+        ShixuIconButtonBody(configuration: configuration, isDarkSurface: isDarkSurface, size: size)
+    }
+}
+
+private struct ShixuIconButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let isDarkSurface: Bool
+    let size: CGFloat
+    @State private var isHovering = false
+
+    var body: some View {
+        configuration.label
+            .font(.system(size: 13, weight: .medium))
+            .foregroundStyle(isDarkSurface ? Color.shixuSidebarSecondary : Color.shixuInkSecondary)
+            .frame(width: size, height: size)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(
+                        isDarkSurface
+                            ? Color.white.opacity(isHovering ? 0.1 : 0)
+                            : Color.shixuSurface.opacity(isHovering ? 1 : 0)
+                    )
+            )
+            .opacity(configuration.isPressed ? 0.65 : 1)
+            .onHover { isHovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: isHovering)
+    }
+}
+
+struct ShixuChipButtonStyle: ButtonStyle {
+    var isSelected = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        ShixuChipButtonBody(configuration: configuration, isSelected: isSelected)
+    }
+}
+
+private struct ShixuChipButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let isSelected: Bool
+    @State private var isHovering = false
+
+    var body: some View {
+        configuration.label
+            .font(.shixuUI(size: 11.5, weight: .medium))
+            .foregroundStyle(isSelected ? Color.shixuAccentInk : Color.shixuInkSecondary)
+            .padding(.horizontal, 9)
+            .frame(height: 25)
+            .background(
+                Capsule()
+                    .fill(isSelected ? Color.shixuAccent : (isHovering ? Color.shixuSurfaceStrong : Color.shixuSurface))
+            )
+            .opacity(configuration.isPressed ? 0.72 : 1)
+            .onHover { isHovering = $0 }
+            .animation(.easeOut(duration: 0.12), value: isHovering)
+    }
+}
+
+// MARK: Small pieces
+
+struct CountBadge: View {
+    let count: Int
+    var tone: Tone = .sidebar
+
+    enum Tone {
+        case sidebar
+        case sidebarSelected
+        case paper
+    }
+
+    var body: some View {
+        Text(count > 99 ? "99+" : "\(count)")
+            .font(.system(size: 10.5, weight: .semibold, design: .rounded))
+            .monospacedDigit()
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 6)
+            .frame(minWidth: 20, minHeight: 18)
+            .background(Capsule().fill(background))
+            .accessibilityLabel("\(count) 项")
+    }
+
+    private var foreground: Color {
+        switch tone {
+        case .sidebar: .shixuSidebarSecondary
+        case .sidebarSelected: .shixuChalkInk
+        case .paper: .shixuInkSecondary
+        }
+    }
+
+    private var background: Color {
+        switch tone {
+        case .sidebar: .white.opacity(0.07)
+        case .sidebarSelected: .shixuChalkInk.opacity(0.1)
+        case .paper: .shixuSurface
+        }
+    }
+}
+
+struct ListDot: View {
+    let color: Color
+    var size: CGFloat = 7
+    var ringed = false
+
+    var body: some View {
+        Circle()
+            .fill(color)
+            .frame(width: size, height: size)
+            .overlay {
+                if ringed {
+                    Circle().stroke(Color.shixuPaper, lineWidth: 2).padding(-2)
+                }
+            }
+    }
+}
+
+struct SubtleDivider: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.shixuHairline)
+            .frame(height: 1)
+    }
+}
+
+struct TinyBell: View {
+    var body: some View {
+        Image(systemName: "bell.fill")
+            .font(.system(size: 9.5, weight: .medium))
+            .accessibilityLabel("已设置提醒")
+    }
+}
+
+// MARK: Layout & controls
+
+struct ShixuFlowLayout: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = proposal.width ?? .infinity
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var widestRow: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            widestRow = max(widestRow, x + size.width)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: widestRow, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var rowHeight: CGFloat = 0
+
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(
+                at: CGPoint(x: x, y: y),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(size)
+            )
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+    }
+}
+
+/// A compact switch that keeps the citron language of the rest of the app.
+struct ShixuSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            withAnimation(.snappy(duration: 0.18)) {
+                configuration.isOn.toggle()
+            }
+        } label: {
+            ZStack(alignment: configuration.isOn ? .trailing : .leading) {
+                Capsule()
+                    .fill(configuration.isOn ? Color.shixuAccent : Color.shixuSurfaceStrong)
+                    .overlay(
+                        Capsule()
+                            .stroke(
+                                configuration.isOn ? Color.shixuAccent.opacity(0.4) : Color.shixuHairline,
+                                lineWidth: 1
+                            )
+                    )
+                Circle()
+                    .fill(configuration.isOn ? Color.shixuAccentInk : Color.shixuInkTertiary)
+                    .frame(width: 13, height: 13)
+                    .padding(3)
+            }
+            .frame(width: 32, height: 19)
+            .frame(width: 38, height: 28)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(configuration.isOn ? "开启" : "关闭")
+    }
+}
