@@ -43,7 +43,9 @@
 		A44A5FF232E04087629E6413 /* DayRibbonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2141773AB85530273205F21 /* DayRibbonView.swift */; };
 		ACB6BA2DF2B341E3EE4E46F6 /* TaskListPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E078E894A0FCFD2DA6BB2F6 /* TaskListPage.swift */; };
 		AE4BA0540F3A445D85CF8764 /* WidgetDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA2C99F55475016350C5B31 /* WidgetDigest.swift */; };
+		BF995BF0F4BCCAE3FC6278C3 /* DeleteTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */; };
 		CB37A9CC0C5F7973F0D1ABC3 /* TaskLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */; };
+		CC8D48F1D52B10B007610B2F /* DeleteTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */; };
 		CCA164AE90DAC3BD4D54CC70 /* TaskItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E27C6BB6D588C22A475B43 /* TaskItem.swift */; };
 		D6DFEC44CDE2E226A46A8F67 /* ToggleTaskCompletionIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FB1868F20969AF74B96973A /* ToggleTaskCompletionIntent.swift */; };
 		DCBECCBF188F8DE23B3D510C /* TaskDateText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36355237C6405DBF02F332D0 /* TaskDateText.swift */; };
@@ -149,6 +151,7 @@
 		36355237C6405DBF02F332D0 /* TaskDateText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskDateText.swift; sourceTree = "<group>"; };
 		38997650E4F156C1F6B1B8CF /* ShixuWidgetEntryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShixuWidgetEntryView.swift; sourceTree = "<group>"; };
 		3C34121266F389A23FE6FA4B /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeleteTaskIntent.swift; sourceTree = "<group>"; };
 		3FB1868F20969AF74B96973A /* ToggleTaskCompletionIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleTaskCompletionIntent.swift; sourceTree = "<group>"; };
 		45B725031B0636ACA56AF6B3 /* DeepLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeepLink.swift; sourceTree = "<group>"; };
 		5D3F3000F417B9BAE08744C1 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -260,6 +263,7 @@
 		55CEE420F17196BDD81046A7 /* SharedIntents */ = {
 			isa = PBXGroup;
 			children = (
+				3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */,
 				3FB1868F20969AF74B96973A /* ToggleTaskCompletionIntent.swift */,
 			);
 			path = SharedIntents;
@@ -529,6 +533,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BF995BF0F4BCCAE3FC6278C3 /* DeleteTaskIntent.swift in Sources */,
 				803FC565A2282A0E2EB1E985 /* ShixuTodayWidget.swift in Sources */,
 				0BECF46AF76EA1420B7E919E /* ShixuWidgetBundle.swift in Sources */,
 				9300BF219C252330B7691ACC /* ShixuWidgetEntryView.swift in Sources */,
@@ -545,6 +550,7 @@
 				0CF4EE9D52F37470ADD5C602 /* AppRouter.swift in Sources */,
 				48997FCD5A32875BEAAE050E /* Components.swift in Sources */,
 				A44A5FF232E04087629E6413 /* DayRibbonView.swift in Sources */,
+				CC8D48F1D52B10B007610B2F /* DeleteTaskIntent.swift in Sources */,
 				E75F20CC1E9DF56B9C9F99A8 /* ListEditorSheet.swift in Sources */,
 				F7FAC13D80BE5BFAA6997C37 /* ReminderCenter.swift in Sources */,
 				8C08D9521E7BCB97ED38335A /* RootView.swift in Sources */,
@@ -622,7 +628,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -638,7 +644,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -765,7 +771,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 7;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -787,7 +793,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.4;
+				MARKETING_VERSION = 1.0.5;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

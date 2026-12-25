@@ -173,7 +173,7 @@ struct SettingsView: View {
 
     private var footer: some View {
         HStack {
-            Text("云中札记 1.0.4  ·  为 macOS 而生")
+            Text("云中札记 1.0.5  ·  为 macOS 而生")
                 .font(.shixuUI(size: 10.5))
                 .foregroundStyle(Color.shixuInkTertiary)
             Spacer()

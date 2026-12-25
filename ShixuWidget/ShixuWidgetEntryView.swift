@@ -193,6 +193,17 @@ private struct WidgetTaskRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel("\(task.title)，\(task.isCompleted ? "已完成" : "未完成")")
             .accessibilityHint("在云中札记中打开任务")
+
+            Button(intent: DeleteTaskIntent(taskID: task.id.uuidString)) {
+                Image(systemName: "trash")
+                    .font(.system(size: compact ? 9.5 : 10.5, weight: .medium))
+                    .foregroundStyle(Color.shixuWidgetDanger)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("删除 \(task.title)")
+            .accessibilityHint("立即删除，不再确认")
         }
     }
 
@@ -394,7 +405,7 @@ private struct MediumTodayWidgetView: View {
                         .padding(.top, 1)
                 }
                 Spacer(minLength: 0)
-                Text("轻点圆圈即可完成")
+                Text("圆圈完成 · 标题打开 · 垃圾桶删除")
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(Color.shixuWidgetSecondaryText.opacity(0.8))
                     .padding(.leading, 1)
@@ -457,7 +468,7 @@ private struct LargeTodayWidgetView: View {
             HStack(spacing: 6) {
                 Image(systemName: "hand.tap")
                     .font(.system(size: 9.5, weight: .medium))
-                Text("轻点圆圈即可完成，点按标题打开任务")
+                Text("圆圈完成 · 标题打开 · 垃圾桶删除")
                     .font(.system(size: 9.5, weight: .medium))
                 Spacer()
                 Image(systemName: "arrow.up.right")

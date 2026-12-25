@@ -20,7 +20,7 @@ SwiftUI · SwiftData · WidgetKit · App Intents · UserNotifications，全部�
 | **时间提醒** | 到期提醒可设为到期时、提前 10 分钟、提前 1 小时，或任意日期时间；由本地通知送出 |
 | **快速录入** | 当前视图的上下文快速添加；完整新建面板；⌘N；支持用 App Intents 从快捷指令新建 |
 | **查找** | ⌘F 聚焦搜索；搜索范围覆盖标题、备注与任意层级的子任务 |
-| **桌面小组件** | 小、中、大三种尺寸；显示剩余数、完成进度与今日任务；配色随系统浅／深外观自动切换，点按圆圈通过 App Intent 完成，点按标题回到对应任务 |
+| **桌面小组件** | 小、中、大三种尺寸；显示剩余数、完成进度与今日任务；配色随系统浅／深外观自动切换，点按圆圈通过 App Intent 完成，点按标题回到对应任务，点按垃圾桶直接删除任务（无二次确认） |
 | **体验** | 浅色／深色自适应、空状态、完成撤销语义、删除确认、键盘快捷键、内嵌任务详情面板 |
 
 <table>
@@ -42,7 +42,7 @@ SwiftUI · SwiftData · WidgetKit · App Intents · UserNotifications，全部�
 
 ```text
 dist/云中札记.app
-dist/云中札记-1.0.4.zip
+dist/云中札记-1.0.5.zip
 ```
 
 在当前电脑上双击即可打开。它用 ad-hoc 签名，不需要 Apple 开发者账号；在另一台 Mac 上首次打开时，按下面的 ZIP 安装步骤处理系统提示。
@@ -53,10 +53,10 @@ dist/云中札记-1.0.4.zip
 
 ### 在新电脑上用 ZIP 安装
 
-`云中札记-1.0.4.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
+`云中札记-1.0.5.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
 
 1. 双击 ZIP，解压得到 `云中札记.app`。
-2. 把它拖进「应用程序」文件夹。不要在压缩包里或下载文件夹中长期运行。
+2. 把它拖进「应用程序」文件夹。不要在压缩包里或下载文件夹中长期运行。**只保留一份 App**：如果同目录已经有 `云中札记.app`，Finder 会生成 `云中札记 2.app`，两个副本的 Bundle ID 相同，会导致 WidgetKit 忽略或混淆小组件扩展。请只保留 `/Applications/云中札记.app`，其它副本移到废纸篓。
 3. 首次双击启动。这个构建只有本地 ad-hoc 签名，没有 Developer ID，也没有经过 Apple 公证；新 Mac 的 Gatekeeper 可能提示「无法验证开发者」或阻止打开。
    - 先尝试右键点 `云中札记.app` →「打开」。
    - 若系统仍然阻止：打开「系统设置 → 隐私与安全性 → 安全性」，在底部点「仍要打开」，输入密码确认。
@@ -66,8 +66,9 @@ dist/云中札记-1.0.4.zip
      xattr -dr com.apple.quarantine /Applications/云中札记.app
      ```
 
-4. 首次启动会生成本机示例任务。右键桌面空白处 →「编辑小组件…」→ 搜索「云中札记」→ 添加「云中札记 · 今天」。
+4. 首次启动会生成本机示例任务。**桌面小组件不会自动出现**，必须手动添加：右键桌面空白处 →「编辑小组件…」→ 搜索「云中札记」→ 添加「云中札记 · 今天」。如果改过安装位置或删过重复副本后小组件库还是空的，退出并重新打开通知中心（或重启系统）让系统重新扫描扩展。
 5. ZIP 不含任务数据，也不通过 iCloud 同步。若要把旧电脑的任务带过去：先退出旧电脑上的云中札记，再把旧电脑的整个 `/Users/Shared/YunzhongZaji/` 文件夹复制到新电脑的同一路径，然后启动。
+6. 关闭主窗口后 App 进程会退出，这是当前版本的预期行为。桌面小组件由系统 WidgetKit 独立刷新，不依赖 App 常驻后台；菜单栏里也不会留下后台图标。
 
 > ZIP 是压缩归档，解压后手动拖入「应用程序」；DMG 是磁盘映像，挂载后拖入「应用程序」再推出。两者安装后的 App 相同，Gatekeeper 的安全检查也相同：下载的 App 仍需有效签名、公证，或由用户手动确认首次打开。
 
@@ -100,6 +101,7 @@ open Shixu.xcodeproj
 - 每次生成 timeline 都用 `SharedStore` 打开同一个 SwiftData 数据库并生成值类型 `TaskSnapshot`；`TodayDigestBuilder` 把纯数据整理成“今天／接下来／空”三种状态。
 - 刷新时机：每 15 分钟、下一个到期时刻（若更近）或次日零点；主应用保存数据后还会调用 `WidgetCenter.reloadAllTimelines()`。
 - 每个任务前的圆圈是一个 `Button(intent: ToggleTaskCompletionIntent(taskID:))`。该 intent 同时编进 App 与 Widget（metadata 两边都有），所以应用在运行时可以由应用进程执行；未运行时由扩展进程直接执行。
+- 每个任务行右侧的垃圾桶是 `Button(intent: DeleteTaskIntent(taskID:))`，执行后立即删除任务及其子任务，不经过确认弹窗。
 - 点按任务标题使用 `Link` 打开 `yunzhong://task/<UUID>`；点按空白处使用 `widgetURL` 回到今天或第一个任务。
 - 小组件里完成任务后，`TaskIntentPerformer` 会取消对应待发通知、保存到共享数据库、发本地与分布式通知并刷新 timeline。主应用处于运行状态时会重新从磁盘读取对象，界面立即更新；否则下次激活时同步。
 - 主场景使用单实例 `Window`：点按任务标题与空白区域的 `yunzhong://` 深链都会复用这唯一主窗口，不会每点一次就新增一个窗口。
@@ -150,6 +152,14 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 - 空闲时 App RSS 稳定（约 98MB），`leaks` 检查为 0；对 App 连续注入 200 次 store-change 通知的压力测试中 RSS 89.0→89.4MB，Widget 扩展 49.8→52.8MB（随后回落），没有持续线性增长；30 次强制时间线重建的 Widget 物理 footprint 为 16.3→17.0MB。强制刷新后 `leaks` 只报告少量 SwiftData 模型图 root cycle（约 20KB），未发现业务代码持有的持续增长对象。
 - 审查覆盖：两个 30 秒计时刷新任务、`DistributedNotificationCenter` 监听任务、`TaskStore.noteEditing` 去抖任务和 `AppDelegate` 的延迟回调都跟随视图/主窗口生命周期或可取消；没有常驻 `Timer`、未注销 NotificationCenter 观察者或无限重试。
 
+### 1.0.5 小组件直接删除
+
+- 任务行右侧新增垃圾桶按钮，使用独立的 `DeleteTaskIntent`：点按即删，不打开确认弹窗。
+- 删除父任务会按模型级联规则同时删除子任务，并取消它们的待发提醒；对已被其他页面删除的旧行再次点按为空操作。
+- 底部操作提示更新为「圆圈完成 · 标题打开 · 垃圾桶删除」。
+
+![小组件任务行上的删除按钮](docs/screenshots/widget-delete-button.png)
+
 ## 架构
 
 ```text
@@ -186,7 +196,7 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 | `Shixu/App` | `ShixuApp`、`AppDelegate`、`ShixuAppIntents`、`AppRouter`、`ReminderCenter`、菜单命令 |
 | `Shixu/Views` | 根布局、侧边栏、时间线、任务列表、任务行、详情面板、新建任务、清单编辑、设置与通用组件 |
 | `ShixuWidget` | WidgetKit bundle、timeline provider、入口视图与三种尺寸的视图 |
-| `SharedIntents` | 同时编入 App 与 Widget 的 `ToggleTaskCompletionIntent` |
+| `SharedIntents` | 同时编入 App 与 Widget 的 `ToggleTaskCompletionIntent`、`DeleteTaskIntent` |
 | `ShixuTests` | 19 个 XCTest：数据变更、级联语义、查询、分组、搜索、摘要、小组件完成态、通知请求、深链、数据写入与重载 |
 | `scripts/generate_icon.py` | 用 Pillow 生成整套 macOS AppIcon |
 | `scripts/build_local.sh` | 生成工程 → 构建 → 逐层 ad-hoc 签名 → 复制到 `dist/` → 注册小组件扩展 |
@@ -221,6 +231,7 @@ SwiftData 的 `@Query` 不会观察另一个扩展进程写入的变化。这个
 ### App Intents 与深链
 
 - `ToggleTaskCompletionIntent(taskID:)` — 小组件圆圈按钮使用，同时暴露给快捷指令。
+- `DeleteTaskIntent(taskID:)` — 小组件垃圾桶按钮使用，直接删除任务及其子任务，不弹确认。
 - `AddTaskIntent(title:listName:)` — 可在快捷指令里新建任务到收集箱或某个同名清单，完成后会刷新小组件并通知正在运行的应用。
 - `OpenTodayIntent` + `ShixuShortcuts` — 「在云中札记中查看今天」等 App Shortcut 短语。
 - 支持的 URL：`yunzhong://today`、`upcoming`、`all`、`completed`、`list/<UUID>`、`task/<UUID>`、`new?title=…`。
@@ -300,6 +311,7 @@ defaults delete com.shixu.todo yunzhong.didSeedSamples.v1
   - 配色回归（1.0.2）：在系统浅色／深色外观之间实时切换，小组件背景、文字、进度环和任务圆圈同步反色；深色底色取样为 `#050505`；放大的圆圈与小圆点对比度明显提高，完成交互仍正常。
   - 清单色回归（1.0.3）：侧栏、时间线节点、任务圆圈与任务清单小圆点改成可区分的蓝灰、暖棕、砂金、雾紫；浅色系统外观下侧栏圆点不再因深色底而失去对比度。
   - 内存审查（1.0.4）：空闲 60 秒 RSS 稳定；`leaks` 为 0；200 次外部 store-change 压力测试后 App/小组件内存无持续线性增长；已退出启动的 App 和小组件扩展进程。
+  - 小组件删除回归（1.0.5）：在桌面小组件点按普通任务的垃圾桶，确认没有弹窗、任务立即消失并重排；再点按带 2 个子任务的父任务，父任务与子任务全部从数据库消失；测试后已从备份恢复原数据。
   - 验证后恢复测试前的任务数据；没有移除或重排桌面上已有的小组件。
 - 未端到端验证：系统通知授权弹窗后的实际横幅投递；Siri/快捷指令运行；从小组件库把组件拖到桌面的拖放过程。
 

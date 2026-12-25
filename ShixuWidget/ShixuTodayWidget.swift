@@ -69,7 +69,7 @@ struct ShixuTodayWidget: Widget {
             ShixuWidgetEntryView(entry: entry)
         }
         .configurationDisplayName("云中札记 · 今天")
-        .description("看看今天要完成的事，轻点圆圈即可完成。")
+        .description("看看今天要完成的事，轻点圆圈即可完成，点按垃圾桶即可删除。")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
         .contentMarginsDisabled()
     }

@@ -56,6 +56,32 @@ public enum TaskIntentPerformer {
         return task.isCompleted
     }
 
+    /// Deletes a task (and its subtasks via the model's cascade rule) from a widget.
+    /// This is intentionally idempotent so a stale second tap on a just-deleted row
+    /// is a harmless no-op instead of surfacing an error in WidgetKit.
+    @MainActor
+    @discardableResult
+    public static func deleteTask(taskID: String) throws -> Bool {
+        guard let id = UUID(uuidString: taskID) else { throw TaskIntentError.invalidTaskIdentifier }
+        let container = try SharedStore.makeContainer()
+        let context = ModelContext(container)
+        context.autosaveEnabled = false
+        let tasks = try context.fetch(FetchDescriptor<TaskItem>())
+        guard let task = tasks.first(where: { $0.id == id }) else { return false }
+
+        var ids = [task.id]
+        var stack = task.subtasks
+        while let child = stack.popLast() {
+            ids.append(child.id)
+            stack.append(contentsOf: child.subtasks)
+        }
+        context.delete(task)
+        try context.save()
+        NotificationScheduler.cancelPending(taskIDs: ids)
+        announceStoreChange()
+        return true
+    }
+
     @MainActor
     public static func addTask(
         title: String,
