@@ -29,26 +29,73 @@ struct ShixuLogoMark: View {
                     RoundedRectangle(cornerRadius: size * 0.3, style: .continuous)
                         .stroke(Color.black.opacity(0.08), lineWidth: 0.5)
                 )
-            GeometryReader { proxy in
-                let w = proxy.size.width
-                let h = proxy.size.height
-                Path { path in
-                    path.move(to: CGPoint(x: w * 0.25, y: h * 0.52))
-                    path.addLine(to: CGPoint(x: w * 0.43, y: h * 0.69))
-                    path.addLine(to: CGPoint(x: w * 0.75, y: h * 0.32))
-                }
-                .stroke(
-                    Color.shixuChalkInk,
-                    style: StrokeStyle(lineWidth: size * 0.115, lineCap: .round, lineJoin: .round)
+            Canvas { context, canvasSize in
+                // Match docs/icon/yunzhong-zaji-icon.svg: the 824pt squircle
+                // maps to the full badge, with the glyph drawn in 1024 space.
+                let scale = canvasSize.width / 824
+                context.translateBy(x: -100 * scale, y: -100 * scale)
+                context.scaleBy(x: scale, y: scale)
+                context.stroke(
+                    Self.glyph,
+                    with: .color(Color.shixuChalkInk),
+                    style: StrokeStyle(lineWidth: 48, lineCap: .round, lineJoin: .round)
                 )
             }
-            Circle()
-                .fill(Color.shixuChalkInk)
-                .frame(width: size * 0.1, height: size * 0.1)
-                .offset(x: size * 0.32, y: -size * 0.31)
         }
         .frame(width: size, height: size)
         .accessibilityHidden(true)
+    }
+
+    /// “札”字字标：木字旁横画微拱，竖弯钩收笔回卷成云。
+    private static var glyph: Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 377.5, y: 320))
+        path.addLine(to: CGPoint(x: 377.5, y: 704))
+
+        path.move(to: CGPoint(x: 261.5, y: 503))
+        path.addCurve(
+            to: CGPoint(x: 498.5, y: 501),
+            control1: CGPoint(x: 321.5, y: 491),
+            control2: CGPoint(x: 443.5, y: 491)
+        )
+
+        path.move(to: CGPoint(x: 377.5, y: 497))
+        path.addCurve(
+            to: CGPoint(x: 289.5, y: 600),
+            control1: CGPoint(x: 351.5, y: 530),
+            control2: CGPoint(x: 318.5, y: 566)
+        )
+
+        path.move(to: CGPoint(x: 377.5, y: 497))
+        path.addCurve(
+            to: CGPoint(x: 465.5, y: 592),
+            control1: CGPoint(x: 409.5, y: 530),
+            control2: CGPoint(x: 439.5, y: 562)
+        )
+
+        path.move(to: CGPoint(x: 608.5, y: 320))
+        path.addLine(to: CGPoint(x: 608.5, y: 550))
+        path.addCurve(
+            to: CGPoint(x: 683.5, y: 672),
+            control1: CGPoint(x: 608.5, y: 628),
+            control2: CGPoint(x: 637.5, y: 672)
+        )
+        path.addCurve(
+            to: CGPoint(x: 761.5, y: 597),
+            control1: CGPoint(x: 724.5, y: 672),
+            control2: CGPoint(x: 750.5, y: 637)
+        )
+        path.addCurve(
+            to: CGPoint(x: 730.5, y: 555),
+            control1: CGPoint(x: 769.5, y: 568),
+            control2: CGPoint(x: 750.5, y: 548)
+        )
+        path.addCurve(
+            to: CGPoint(x: 728.5, y: 585),
+            control1: CGPoint(x: 716.5, y: 560),
+            control2: CGPoint(x: 715.5, y: 580)
+        )
+        return path
     }
 }
 

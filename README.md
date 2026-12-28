@@ -42,7 +42,7 @@ SwiftUI · SwiftData · WidgetKit · App Intents · UserNotifications，全部�
 
 ```text
 dist/云中札记.app
-dist/云中札记-1.0.6.zip
+dist/云中札记-1.0.7.zip
 ```
 
 在当前电脑上双击即可打开。它用 ad-hoc 签名，不需要 Apple 开发者账号；在另一台 Mac 上首次打开时，按下面的 ZIP 安装步骤处理系统提示。
@@ -53,7 +53,7 @@ dist/云中札记-1.0.6.zip
 
 ### 在新电脑上用 ZIP 安装
 
-`云中札记-1.0.6.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
+`云中札记-1.0.7.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
 
 1. 双击 ZIP，解压得到 `云中札记.app`。
 2. 把它拖进「应用程序」文件夹。不要在压缩包里或下载文件夹中长期运行。**只保留一份 App**：如果同目录已经有 `云中札记.app`，Finder 会生成 `云中札记 2.app`，两个副本的 Bundle ID 相同，会导致 WidgetKit 忽略或混淆小组件扩展。请只保留 `/Applications/云中札记.app`，其它副本移到废纸篓。
@@ -184,6 +184,13 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 - 小／中／大三种尺寸布局保持不变；`TodayDigest` 与小组件预览数据补充未安排事项，测试增至 20 个。
 - 已在 macOS 15.7.7 上把桌面小组件切换为「超大」做真实 WidgetKit 渲染验证（临时任务验证后已撤回并恢复原共享数据库）；设计预览见上文「超大尺寸」。
 
+### 1.0.7 新图标
+
+- 应用图标改为只含一个“札”字的黑白字标：《札，收笔成云》。木字旁横画微拱，像展开的纸页；竖弯钩收笔回卷成一枚云头，也像卷起的纸角。
+- 图标只保留文字，全图仅使用墨黑 `#111110` 与纸白 `#F7F5EF`，圆角方形遵循 macOS 图标网格。
+- `scripts/generate_icon.py` 改为从 `docs/icon/yunzhong-zaji-icon.svg` 生成整套 AppIcon 与 1024px 母版；侧栏和设置页的 `ShixuLogoMark` 同步换成新字标。
+- 设置页底部版本号改为读取 `CFBundleShortVersionString`，不再写死旧版本号。
+
 ## 架构
 
 ```text
@@ -222,8 +229,9 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 | `ShixuWidget` | WidgetKit bundle、timeline provider、入口视图与四种尺寸的视图 |
 | `SharedIntents` | 同时编入 App 与 Widget 的 `ToggleTaskCompletionIntent`、`DeleteTaskIntent` |
 | `ShixuTests` | 20 个 XCTest：数据变更、级联语义、查询、分组、搜索、摘要、小组件完成态、未安排摘要、通知请求、深链、数据写入与重载 |
-| `scripts/generate_icon.py` | 用 Pillow 生成整套 macOS AppIcon |
+| `scripts/generate_icon.py` | 从 SVG 母版生成整套 macOS AppIcon（Pillow + CairoSVG） |
 | `scripts/build_local.sh` | 生成工程 → 构建 → 逐层 ad-hoc 签名 → 复制到 `dist/` → 注册小组件扩展 |
+| `scripts/package_release.py` | 将 `dist/云中札记.app` 打成只含应用本体的版本化 ZIP，保留权限与框架 symlink，并替换旧包 |
 
 ### SwiftData 与跨进程同步
 
@@ -338,6 +346,10 @@ defaults delete com.shixu.todo yunzhong.didSeedSamples.v1
   - 小组件删除回归（1.0.5）：在桌面小组件点按普通任务的垃圾桶，确认没有弹窗、任务立即消失并重排；再点按带 2 个子任务的父任务，父任务与子任务全部从数据库消失；测试后已从备份恢复原数据。
   - 超大尺寸（1.0.6）：顶部左侧为「剩余数 + 圆环进度」、右侧日期，下方为「今日待办／未安排事项」双栏。在 692×354 点离屏渲染中检查了浅色／深色、逾期、接下来、空状态、仅有未安排事项和两栏溢出；并在 macOS 15.7.7 上把桌面已有的云中札记小组件通过系统菜单切换为「超大」，确认真实 WidgetKit 渲染出圆环进度（2/6）、今日待办与未安排事项双栏及操作控件。验证用的临时任务已撤回，原共享数据库已恢复。
   - 打包（1.0.6）：`dist/云中札记-1.0.6.zip` 仅包含 `云中札记.app`，解压后通过 `codesign --verify --deep --strict`，版本号与构建号一致。
+  - 图标与界面（1.0.7）：`scripts/generate_icon.py` 从 `docs/icon/yunzhong-zaji-icon.svg` 重新生成 10 张 AppIcon 与 1024px 母版；构建产物包含 `AppIcon.icns` 与 `Assets.car`。用 Computer Use 启动 `dist/云中札记.app`，确认侧栏与设置页显示新字标、系统“关于云中札记”面板显示新图标与版本 `1.0.7 (9)`；`NSWorkspace.icon(forFile:)` 取到的应用图标与母版一致，设置页底部显示 `云中札记 1.0.7`。
+  - 构建与测试（1.0.7）：Release 构建成功，无警告；20 个 XCTest 全部通过（0 failures）。
+  - 打包（1.0.7）：`dist/云中札记-1.0.7.zip` 仅包含 `云中札记.app`，UTF-8 文件名，保留 6 个框架 symlink，不含 `__MACOSX` 或 `.DS_Store`；解压后通过 `codesign --verify --deep --strict`，版本号与构建号一致。
+  - 安装（1.0.7）：`/Applications/云中札记.app` 已由 1.0.6 覆盖为已签名的 1.0.7；刷新图标缓存后，安装版的侧栏、设置页、“关于云中札记”面板与 `NSWorkspace` 均显示新字标，版本为 `1.0.7 (9)`，`pluginkit` 中的小组件扩展也已更新为 1.0.7。
   - 验证后恢复测试前的任务数据；没有移除或重排桌面上已有的小组件。
 - 未端到端验证：系统通知授权弹窗后的实际横幅投递；Siri/快捷指令运行；从小组件库把组件拖到桌面的拖放过程。
 
@@ -366,4 +378,4 @@ rm -rf "$BUILD_TMP"
 
 ---
 
-图标由 `scripts/generate_icon.py` 生成；图标源码与 1024px 母版在 `docs/app-icon-1024.png`。
+图标设计源文件为 `docs/icon/yunzhong-zaji-icon.svg`，由 `scripts/generate_icon.py` 生成 `Shixu/Assets.xcassets/AppIcon.appiconset` 与 `docs/app-icon-1024.png`；设计说明与多尺寸预览见 `docs/icon/yunzhong-zaji-icon-preview.png`。

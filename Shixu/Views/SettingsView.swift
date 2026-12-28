@@ -173,7 +173,7 @@ struct SettingsView: View {
 
     private var footer: some View {
         HStack {
-            Text("云中札记 1.0.5  ·  为 macOS 而生")
+            Text("云中札记 \(appVersion)  ·  为 macOS 而生")
                 .font(.shixuUI(size: 10.5))
                 .foregroundStyle(Color.shixuInkTertiary)
             Spacer()
@@ -182,6 +182,11 @@ struct SettingsView: View {
                 .foregroundStyle(Color.shixuInkTertiary)
         }
         .padding(.top, 2)
+    }
+
+    /// Keep the footer in sync with MARKETING_VERSION in project.yml.
+    private var appVersion: String {
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "开发版"
     }
 
     private func dataStat(value: String, label: String) -> some View {

@@ -1,131 +1,52 @@
 #!/usr/bin/env python3
-"""Generate the 云中札记 app icon set.
+"""Generate the 云中札记 macOS AppIcon set from the approved SVG master.
 
-The mark is a deep-charcoal squircle holding a warm-white checkmark, with an
-ink orbit suggesting the passing of a day. Requires Pillow.
+The mark is a single paper-white “札” on an ink-black squircle. The design
+source of truth lives in docs/icon/yunzhong-zaji-icon.svg. Requires Pillow and
+CairoSVG (pip install pillow cairosvg).
 """
 
 from __future__ import annotations
 
-import math
+import io
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+import cairosvg
+from PIL import Image
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "docs" / "icon" / "yunzhong-zaji-icon.svg"
 OUT = ROOT / "Shixu" / "Assets.xcassets" / "AppIcon.appiconset"
+MASTER = ROOT / "docs" / "app-icon-1024.png"
+ICON_1024 = ROOT / "docs" / "icon" / "yunzhong-zaji-icon-1024.png"
 
 SIZE = 1024
-ACCENT = (232, 230, 222, 255)
-CREAM = (248, 246, 239, 255)
-INK = (22, 22, 21, 255)
 
 
-def rounded_mask(size: int, box: tuple[int, int, int, int], radius: int) -> Image.Image:
-    mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(box, radius=radius, fill=255)
-    return mask
+def render_master() -> Image.Image:
+    """Rasterize the SVG design source at 1024 × 1024 with transparency."""
+    if not SOURCE.is_file():
+        raise FileNotFoundError(f"Missing icon source: {SOURCE}")
 
-
-def diagonal_gradient(size: int, start: tuple[int, int, int], end: tuple[int, int, int]) -> Image.Image:
-    image = Image.new("RGB", (size, size))
-    pixels = image.load()
-    for y in range(size):
-        for x in range(size):
-            t = (x * 0.35 + y * 0.65) / (size - 1)
-            pixels[x, y] = tuple(round(start[i] + (end[i] - start[i]) * t) for i in range(3))
-    return image
-
-
-def draw_round_arc(
-    draw: ImageDraw.ImageDraw,
-    center: tuple[int, int],
-    radius: int,
-    start_deg: float,
-    end_deg: float,
-    width: int,
-    fill: tuple[int, int, int, int],
-) -> None:
-    box = (
-        center[0] - radius,
-        center[1] - radius,
-        center[0] + radius,
-        center[1] + radius,
+    png_data = cairosvg.svg2png(
+        url=str(SOURCE),
+        output_width=SIZE,
+        output_height=SIZE,
     )
-    draw.arc(box, start=start_deg, end=end_deg, fill=fill, width=width)
-    cap_radius = width // 2
-    for angle in (start_deg, end_deg):
-        rad = math.radians(angle)
-        px = center[0] + math.cos(rad) * radius
-        py = center[1] + math.sin(rad) * radius
-        draw.ellipse(
-            (px - cap_radius, py - cap_radius, px + cap_radius, py + cap_radius),
-            fill=fill,
-        )
+    if png_data is None:
+        raise RuntimeError("CairoSVG returned no PNG data")
 
-
-def make_master() -> Image.Image:
-    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-
-    # Soft grounded shadow, in the macOS icon grid.
-    shadow = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    ImageDraw.Draw(shadow).rounded_rectangle((104, 117, 920, 940), radius=200, fill=(0, 0, 0, 105))
-    shadow = shadow.filter(ImageFilter.GaussianBlur(30))
-    canvas.alpha_composite(shadow)
-
-    box = (100, 100, 924, 924)
-    mask = rounded_mask(SIZE, box, 202)
-
-    gradient = diagonal_gradient(SIZE, (43, 42, 39), (14, 14, 13))
-    canvas.paste(gradient, (0, 0), mask)
-
-    art = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(art)
-
-    center = (512, 506)
-
-    # A quiet orbit, with a bright citron sector for the passing hours.
-    draw.ellipse(
-        (
-            center[0] - 288,
-            center[1] - 288,
-            center[0] + 288,
-            center[1] + 288,
-        ),
-        outline=(244, 242, 234, 30),
-        width=22,
-    )
-    draw_round_arc(draw, center, 288, 203, 337, 52, ACCENT)
-
-    # A small orbit bead.
-    draw.ellipse((706, 290, 742, 326), fill=CREAM)
-    draw.ellipse((716, 300, 732, 316), fill=INK)
-
-    # The check is the hero: generous, warm and hand-set.
-    points = [(338, 518), (454, 632), (692, 365)]
-    width = 68
-    draw.line(points, fill=CREAM, width=width, joint="curve")
-    r = width // 2
-    for x, y in points:
-        draw.ellipse((x - r, y - r, x + r, y + r), fill=CREAM)
-
-    # Clip all artwork to the squircle.
-    art.putalpha(Image.composite(art.getchannel("A"), Image.new("L", (SIZE, SIZE), 0), mask))
-    canvas.alpha_composite(art)
-
-    # Glass edge: a thin light rim and a darker bottom bevel.
-    edge = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-    edge_draw = ImageDraw.Draw(edge)
-    edge_draw.rounded_rectangle(box, radius=202, outline=(255, 255, 255, 34), width=3)
-    canvas.alpha_composite(edge)
-
-    return canvas
+    master = Image.open(io.BytesIO(png_data)).convert("RGBA")
+    if master.size != (SIZE, SIZE):
+        raise RuntimeError(f"Unexpected icon master size: {master.size}")
+    return master
 
 
 def build_appiconset() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+
     # Each row is (logical points, scale, filename).
     variants = [
         (16, 1, "icon_16x16.png"),
@@ -139,12 +60,17 @@ def build_appiconset() -> None:
         (512, 1, "icon_512x512.png"),
         (512, 2, "icon_512x512@2x.png"),
     ]
-    master = make_master()
+
+    master = render_master()
     for logical, scale, filename in variants:
         px = logical * scale
         resized = master.resize((px, px), Image.Resampling.LANCZOS)
-        resized.save(OUT / filename)
-    master.save(ROOT / "docs" / "app-icon-1024.png")
+        resized.save(OUT / filename, optimize=True)
+
+    MASTER.parent.mkdir(parents=True, exist_ok=True)
+    ICON_1024.parent.mkdir(parents=True, exist_ok=True)
+    master.save(MASTER, optimize=True)
+    master.save(ICON_1024, optimize=True)
 
 
 if __name__ == "__main__":
@@ -154,3 +80,4 @@ if __name__ == "__main__":
         print(f"Could not generate icon: {exc}", file=sys.stderr)
         raise
     print(f"Generated app icon masters in {OUT}")
+    print(f"Updated 1024px master at {MASTER}")
