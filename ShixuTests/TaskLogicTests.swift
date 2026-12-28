@@ -288,6 +288,56 @@ final class TaskLogicTests: XCTestCase {
         XCTAssertEqual(digest.completedCount, 0)
     }
 
+    func testDigestCollectsUnscheduledRootTasksInPriorityOrder() {
+        let low = TaskSnapshot(
+            title: "低优先",
+            priorityRaw: TaskPriority.low.rawValue,
+            createdAt: TestClock.date(2026, 12, 25, 13, 0)
+        )
+        let highOld = TaskSnapshot(
+            title: "高优先旧事项",
+            priorityRaw: TaskPriority.high.rawValue,
+            createdAt: TestClock.date(2026, 12, 25, 11, 0)
+        )
+        let highNew = TaskSnapshot(
+            title: "高优先新事项",
+            priorityRaw: TaskPriority.high.rawValue,
+            createdAt: TestClock.date(2026, 12, 25, 12, 0)
+        )
+        let scheduled = TaskSnapshot(
+            title: "今天已安排",
+            dueDate: TestClock.date(2026, 12, 25, 17, 30),
+            dueHasTime: true
+        )
+        let doneUndated = TaskSnapshot(
+            title: "今天完成的无日期任务",
+            isCompleted: true,
+            completedAt: TestClock.date(2026, 12, 25, 10, 0)
+        )
+        let child = TaskSnapshot(title: "无日期子任务", parentID: low.id)
+
+        let digest = TodayDigestBuilder.build(
+            tasks: [low, highOld, highNew, scheduled, doneUndated, child],
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(digest.unscheduledTasks.map(\.id), [highNew.id, highOld.id, low.id])
+        XCTAssertEqual(digest.activeTasks.map(\.id), [scheduled.id])
+        XCTAssertEqual(digest.completedToday.map(\.id), [doneUndated.id])
+        XCTAssertEqual(digest.remainingCount, 1)
+        XCTAssertEqual(digest.totalCount, 2)
+
+        let onlyUnscheduled = TodayDigestBuilder.build(
+            tasks: [low, highNew],
+            now: now,
+            calendar: calendar
+        )
+        XCTAssertEqual(onlyUnscheduled.mode, .empty)
+        XCTAssertEqual(onlyUnscheduled.remainingCount, 0)
+        XCTAssertTrue(onlyUnscheduled.displayTasks.isEmpty)
+        XCTAssertEqual(onlyUnscheduled.unscheduledTasks.map(\.id), [highNew.id, low.id])
+    }
+
     @MainActor
     func testWidgetDigestKeepsCompletionFlagsConsistentAfterEachToggle() throws {
         let (store, _, _) = try makeTestStore()
@@ -402,5 +452,6 @@ final class TaskLogicTests: XCTestCase {
         XCTAssertGreaterThan(preview.totalCount, 0)
         XCTAssertGreaterThanOrEqual(preview.completedCount, 1)
         XCTAssertFalse(preview.displayTasks.isEmpty)
+        XCTAssertFalse(preview.unscheduledTasks.isEmpty)
     }
 }

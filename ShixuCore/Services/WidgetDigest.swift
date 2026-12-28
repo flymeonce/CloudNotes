@@ -13,6 +13,7 @@ public struct TodayDigest: Sendable, Equatable {
     public let activeTasks: [TaskSnapshot]
     public let completedToday: [TaskSnapshot]
     public let upcomingTasks: [TaskSnapshot]
+    public let unscheduledTasks: [TaskSnapshot]
     public let totalCount: Int
     public let completedCount: Int
 
@@ -99,6 +100,14 @@ public enum TodayDigestBuilder {
                 return lhs.id.uuidString < rhs.id.uuidString
             }
 
+        let unscheduled = top
+            .filter { !$0.isCompleted && $0.dueDate == nil }
+            .sorted { lhs, rhs in
+                if lhs.priorityRaw != rhs.priorityRaw { return lhs.priorityRaw > rhs.priorityRaw }
+                if lhs.createdAt != rhs.createdAt { return lhs.createdAt > rhs.createdAt }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+
         let mode: TodayDigestMode
         let totalCount: Int
         let completedCount: Int
@@ -125,6 +134,7 @@ public enum TodayDigestBuilder {
             activeTasks: active,
             completedToday: completedToday,
             upcomingTasks: upcoming,
+            unscheduledTasks: unscheduled,
             totalCount: totalCount,
             completedCount: completedCount
         )
@@ -186,6 +196,37 @@ public enum WidgetPreviewData {
                 dueHasTime: false,
                 isCompleted: true,
                 completedAt: now.addingTimeInterval(-1800),
+                listID: listID,
+                listName: "生活",
+                listColorRaw: ListColor.stone.rawValue
+            ),
+            TaskSnapshot(
+                title: "想想下个月的工作重点",
+                priorityRaw: TaskPriority.high.rawValue,
+                createdAt: now.addingTimeInterval(-3600),
+                listID: listID,
+                listName: "工作",
+                listColorRaw: ListColor.slate.rawValue
+            ),
+            TaskSnapshot(
+                title: "读完《置身事内》第三章",
+                createdAt: now.addingTimeInterval(-7200),
+                listID: listID,
+                listName: "学习",
+                listColorRaw: ListColor.mist.rawValue,
+                subtaskTotal: 4,
+                subtaskCompleted: 2
+            ),
+            TaskSnapshot(
+                title: "整理书架，挑出要送人的旧书",
+                createdAt: now.addingTimeInterval(-10_800),
+                listID: listID,
+                listName: "生活",
+                listColorRaw: ListColor.stone.rawValue
+            ),
+            TaskSnapshot(
+                title: "给书桌换一盏更亮的灯",
+                createdAt: now.addingTimeInterval(-14_400),
                 listID: listID,
                 listName: "生活",
                 listColorRaw: ListColor.stone.rawValue

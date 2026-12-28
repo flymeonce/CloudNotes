@@ -20,7 +20,7 @@ SwiftUI · SwiftData · WidgetKit · App Intents · UserNotifications，全部�
 | **时间提醒** | 到期提醒可设为到期时、提前 10 分钟、提前 1 小时，或任意日期时间；由本地通知送出 |
 | **快速录入** | 当前视图的上下文快速添加；完整新建面板；⌘N；支持用 App Intents 从快捷指令新建 |
 | **查找** | ⌘F 聚焦搜索；搜索范围覆盖标题、备注与任意层级的子任务 |
-| **桌面小组件** | 小、中、大三种尺寸；显示剩余数、完成进度与今日任务；配色随系统浅／深外观自动切换，点按圆圈通过 App Intent 完成，点按标题回到对应任务，点按垃圾桶直接删除任务（无二次确认） |
+| **桌面小组件** | 小、中、大、超大四种尺寸；显示剩余数、完成进度与今日任务，超大尺寸采用顶部圆环进度 + 「今日待办／未安排事项」双栏布局；配色随系统浅／深外观自动切换，点按圆圈通过 App Intent 完成，点按标题回到对应任务，点按垃圾桶直接删除任务（无二次确认） |
 | **体验** | 浅色／深色自适应、空状态、完成撤销语义、删除确认、键盘快捷键、内嵌任务详情面板 |
 
 <table>
@@ -42,7 +42,7 @@ SwiftUI · SwiftData · WidgetKit · App Intents · UserNotifications，全部�
 
 ```text
 dist/云中札记.app
-dist/云中札记-1.0.5.zip
+dist/云中札记-1.0.6.zip
 ```
 
 在当前电脑上双击即可打开。它用 ad-hoc 签名，不需要 Apple 开发者账号；在另一台 Mac 上首次打开时，按下面的 ZIP 安装步骤处理系统提示。
@@ -53,7 +53,7 @@ dist/云中札记-1.0.5.zip
 
 ### 在新电脑上用 ZIP 安装
 
-`云中札记-1.0.5.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
+`云中札记-1.0.6.zip` 里只有 `云中札记.app` 本体，不包含任务数据。
 
 1. 双击 ZIP，解压得到 `云中札记.app`。
 2. 把它拖进「应用程序」文件夹。不要在压缩包里或下载文件夹中长期运行。**只保留一份 App**：如果同目录已经有 `云中札记.app`，Finder 会生成 `云中札记 2.app`，两个副本的 Bundle ID 相同，会导致 WidgetKit 忽略或混淆小组件扩展。请只保留 `/Applications/云中札记.app`，其它副本移到废纸篓。
@@ -97,8 +97,8 @@ open Shixu.xcodeproj
 小组件与主应用是同一个 `ShixuCore` 数据模型的两个消费者：
 
 - `ShixuWidget` 是真正的 WidgetKit App Extension，`ShixuWidgetBundle` 里注册了一个 `StaticConfiguration`。
-- 三种 family 都有独立布局：小号剩余数 + 两行任务，中号分栏数据 + 三行任务，大号进度环 + 五行任务。
-- 每次生成 timeline 都用 `SharedStore` 打开同一个 SwiftData 数据库并生成值类型 `TaskSnapshot`；`TodayDigestBuilder` 把纯数据整理成“今天／接下来／空”三种状态。
+- 四种 family 都有独立布局：小号剩余数 + 两行任务，中号分栏数据 + 三行任务，大号进度环 + 五行任务，超大号顶部圆环进度 + 今日待办／未安排事项双栏（各最多五行）。
+- 每次生成 timeline 都用 `SharedStore` 打开同一个 SwiftData 数据库并生成值类型 `TaskSnapshot`；`TodayDigestBuilder` 把纯数据整理成“今天／接下来／空”三种状态，并额外收集未安排根任务供超宽版使用。
 - 刷新时机：每 15 分钟、下一个到期时刻（若更近）或次日零点；主应用保存数据后还会调用 `WidgetCenter.reloadAllTimelines()`。
 - 每个任务前的圆圈是一个 `Button(intent: ToggleTaskCompletionIntent(taskID:))`。该 intent 同时编进 App 与 Widget（metadata 两边都有），所以应用在运行时可以由应用进程执行；未运行时由扩展进程直接执行。
 - 每个任务行右侧的垃圾桶是 `Button(intent: DeleteTaskIntent(taskID:))`，执行后立即删除任务及其子任务，不经过确认弹窗。
@@ -116,11 +116,27 @@ open Shixu.xcodeproj
 
 > 如果这台 Mac 曾经装过旧版，通知中心可能缓存旧的分类名。退出并重新打开通知中心（或重启通知中心进程）后就会刷新为新名称。
 
+### 超大尺寸（systemExtraLarge）
+
+`systemExtraLarge` 从 macOS 14 起可用，与项目最低系统一致。超宽版把常用信息收进顶部横条，下面用双栏分开“今天要做的”和“还没安排的”：
+
+- 顶部：左侧是剩余数与圆环进度（环心显示「已完成 / 总数」），右侧是日期；接下来模式圆环位置换成日出图标。
+- 左栏「今日待办」：按到期时间列出未完成任务（含逾期，逾期用警示色标出「已逾期」），最多 5 项；有空间时在末尾按完成时刻从早到晚列出当天已完成任务，保留重新打开的能力。超出时提示「还有 n 项待办」。
+- 右栏「未安排事项」：沿用应用的「未安排」定义，即 `dueDate == nil` 的未完成根任务，按优先级、创建时间排序，最多 5 项；超出时提示「还有 n 项未安排」。子任务和已完成任务不会进入这一栏。
+- 接下来模式：左栏改为「即将到来」，日期用「明天／12月30日」加具体时刻或「全天」显示；右栏仍是未安排事项。
+- 空状态：两栏各自显示留白说明；即使今天没有安排，右栏的未安排事项仍然可以查看和操作。
+
+下图为 692×354 点的设计预览（离屏渲染）：
+
+| 浅色 | 深色 |
+|---|---|
+| ![超大尺寸浅色预览](docs/screenshots/widget-extra-large-light.png) | ![超大尺寸深色预览](docs/screenshots/widget-extra-large-dark.png) |
+
 ### 关于 1:2 竖条小组件
 
 macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`systemMedium`、`systemLarge`、`systemExtraLarge`，没有自定义长宽比的接口，也不能提交一个“宽 1、高 2”的 system widget。因此 **1:2 竖条不能作为系统桌面小组件出现在小组件库里**。
 
-目前提供小、中、大三种系统尺寸，并按产品决定只保留这三种，不另做桌面浮窗替代（浮窗虽然可以做到 1:2，但它属于应用窗口，不出现在系统小组件库里）。
+目前提供小、中、大、超大的全部四种系统尺寸，不另做桌面浮窗替代（浮窗虽然可以做到 1:2，但它属于应用窗口，不出现在系统小组件库里）。
 
 ### 1.0.1 修复
 
@@ -160,6 +176,14 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 
 ![小组件任务行上的删除按钮](docs/screenshots/widget-delete-button.png)
 
+### 1.0.6 systemExtraLarge
+
+- 新增 `systemExtraLarge` 超宽系统桌面小组件（macOS 14+）：顶部左侧为剩余数与圆环进度（环心显示已完成数／总数），右侧为日期；下方双栏展示「今日待办」与「未安排事项」，两栏各最多 5 项，超出时在栏内提示剩余数量。
+- 「今日待办」按到期时间排列并保留逾期警示，有空位时在末尾按完成时刻从早到晚保留当天已完成任务，可直接重新打开；「未安排事项」来自 `TodayDigest.unscheduledTasks`，即 `dueDate == nil` 的未完成根任务，按优先级、创建时间排序。
+- 「接下来」模式下左栏改为「即将到来」，日期用「明天／12月30日」加具体时刻或「全天」显示，顶部圆环位置换成日出图标；今天没有待办或没有未安排事项时，两栏各自显示留白说明。
+- 小／中／大三种尺寸布局保持不变；`TodayDigest` 与小组件预览数据补充未安排事项，测试增至 20 个。
+- 已在 macOS 15.7.7 上把桌面小组件切换为「超大」做真实 WidgetKit 渲染验证（临时任务验证后已撤回并恢复原共享数据库）；设计预览见上文「超大尺寸」。
+
 ## 架构
 
 ```text
@@ -195,9 +219,9 @@ macOS 的 WidgetKit 只开放了固定的系统 family：`systemSmall`、`system
 | `ShixuCore/Services` | `SharedStore`、`TaskStore`、`TaskQueries`、`TaskMutations`、`TaskDateText`、`TodayDigestBuilder`、`NotificationScheduler`、`TaskIntentPerformer`、`DeepLink` |
 | `Shixu/App` | `ShixuApp`、`AppDelegate`、`ShixuAppIntents`、`AppRouter`、`ReminderCenter`、菜单命令 |
 | `Shixu/Views` | 根布局、侧边栏、时间线、任务列表、任务行、详情面板、新建任务、清单编辑、设置与通用组件 |
-| `ShixuWidget` | WidgetKit bundle、timeline provider、入口视图与三种尺寸的视图 |
+| `ShixuWidget` | WidgetKit bundle、timeline provider、入口视图与四种尺寸的视图 |
 | `SharedIntents` | 同时编入 App 与 Widget 的 `ToggleTaskCompletionIntent`、`DeleteTaskIntent` |
-| `ShixuTests` | 19 个 XCTest：数据变更、级联语义、查询、分组、搜索、摘要、小组件完成态、通知请求、深链、数据写入与重载 |
+| `ShixuTests` | 20 个 XCTest：数据变更、级联语义、查询、分组、搜索、摘要、小组件完成态、未安排摘要、通知请求、深链、数据写入与重载 |
 | `scripts/generate_icon.py` | 用 Pillow 生成整套 macOS AppIcon |
 | `scripts/build_local.sh` | 生成工程 → 构建 → 逐层 ad-hoc 签名 → 复制到 `dist/` → 注册小组件扩展 |
 
@@ -296,7 +320,7 @@ defaults delete com.shixu.todo yunzhong.didSeedSamples.v1
 构建环境：macOS 15.7.7（24G720），Xcode 26.1（17B55），Apple Silicon arm64。
 
 - `xcodebuild ... build`：Release 构建成功，无警告。
-- `xcodebuild ... test`：**19 个 XCTest，全部通过（0 failures）**。
+- `xcodebuild ... test`：**20 个 XCTest，全部通过（0 failures）**。
   - 覆盖：子任务级联完成与撤销、重新打开、删除级联、删清单移入收集箱、示例首启与仅生成一次、两个上下文重载、防抖保存、到期／逾期规则、各智能视图分组与计数、搜索备注与嵌套子任务、清单分组、深链往返、TodayDigest 三种模式、小组件完成态、通知 request、小组件预览数据。
 - 用 Computer Use 做了真实界面验证：
   - 启动、截图、打开任务详情、编辑字段、添加子任务（1/3 → 1/4）。
@@ -305,13 +329,15 @@ defaults delete com.shixu.todo yunzhong.didSeedSamples.v1
   - 完成父任务后 4 个子任务全部完成、计数与已完成分组更新；重新打开后只恢复被级联的子任务。
   - 在新建面板输入标题、关闭/打开到期和指定时间，创建后自动打开详情；删除有确认。
   - 搜索子任务关键词能找到父任务；切换即将到来、清单和设置窗口。
-  - 在系统小组件库找到「云中札记」的三个预览；实际加入通知中心后读到了实时数据（4 项待完成）。
+  - 在系统小组件库找到「云中札记」当时的三个预览；实际加入通知中心后读到了实时数据（4 项待完成）。
   - 在小组件里点按「续订团队使用的域名」的完成圈：小组件即时从 4 变 3，主应用的“今天/全部任务/已完成”计数与列表同步更新。
   - 修复回归（1.0.1）：在真实桌面小组件里完成和重新打开任务后，所有已完成标题都立刻带删除线，级联完成父任务也一致；点按任务标题会打开对应任务详情，且多次打开深链后主窗口仍然只有一个。
   - 配色回归（1.0.2）：在系统浅色／深色外观之间实时切换，小组件背景、文字、进度环和任务圆圈同步反色；深色底色取样为 `#050505`；放大的圆圈与小圆点对比度明显提高，完成交互仍正常。
   - 清单色回归（1.0.3）：侧栏、时间线节点、任务圆圈与任务清单小圆点改成可区分的蓝灰、暖棕、砂金、雾紫；浅色系统外观下侧栏圆点不再因深色底而失去对比度。
   - 内存审查（1.0.4）：空闲 60 秒 RSS 稳定；`leaks` 为 0；200 次外部 store-change 压力测试后 App/小组件内存无持续线性增长；已退出启动的 App 和小组件扩展进程。
   - 小组件删除回归（1.0.5）：在桌面小组件点按普通任务的垃圾桶，确认没有弹窗、任务立即消失并重排；再点按带 2 个子任务的父任务，父任务与子任务全部从数据库消失；测试后已从备份恢复原数据。
+  - 超大尺寸（1.0.6）：顶部左侧为「剩余数 + 圆环进度」、右侧日期，下方为「今日待办／未安排事项」双栏。在 692×354 点离屏渲染中检查了浅色／深色、逾期、接下来、空状态、仅有未安排事项和两栏溢出；并在 macOS 15.7.7 上把桌面已有的云中札记小组件通过系统菜单切换为「超大」，确认真实 WidgetKit 渲染出圆环进度（2/6）、今日待办与未安排事项双栏及操作控件。验证用的临时任务已撤回，原共享数据库已恢复。
+  - 打包（1.0.6）：`dist/云中札记-1.0.6.zip` 仅包含 `云中札记.app`，解压后通过 `codesign --verify --deep --strict`，版本号与构建号一致。
   - 验证后恢复测试前的任务数据；没有移除或重排桌面上已有的小组件。
 - 未端到端验证：系统通知授权弹窗后的实际横幅投递；Siri/快捷指令运行；从小组件库把组件拖到桌面的拖放过程。
 

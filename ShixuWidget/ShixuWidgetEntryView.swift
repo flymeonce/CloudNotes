@@ -15,7 +15,11 @@ struct ShixuWidgetEntryView: View {
                 SmallTodayWidgetView(entry: entry)
             case .systemMedium:
                 MediumTodayWidgetView(entry: entry)
-            default:
+            case .systemLarge:
+                LargeTodayWidgetView(entry: entry)
+            case .systemExtraLarge:
+                ExtraLargeTodayWidgetView(entry: entry)
+            @unknown default:
                 LargeTodayWidgetView(entry: entry)
             }
         }
@@ -145,46 +149,16 @@ private struct WidgetTaskRow: View {
     let now: Date
     var compact = false
 
-    private var isOverdue: Bool {
-        TaskDateText.isOverdue(task, now: now)
-    }
-
-    private var dueShortText: String? {
-        guard let due = task.dueDate else { return nil }
-        if isOverdue { return "已逾期" }
-        return task.dueHasTime ? TaskDateText.clock(due) : "全天"
-    }
-
     var body: some View {
         HStack(spacing: compact ? 4 : 5) {
             WidgetCheckButton(task: task, size: compact ? 16.5 : 18.5)
 
             Link(destination: ShixuDeepLink.url(for: .task(task.id))) {
                 VStack(alignment: .leading, spacing: compact ? 0 : 2) {
-                    Text(task.title)
-                        .font(.system(size: compact ? 12 : 12.5, weight: .medium))
-                        .foregroundStyle(task.isCompleted ? Color.shixuWidgetSecondaryText : Color.shixuWidgetText)
-                        .lineLimit(1)
-                        .overlay(alignment: .leading) {
-                            if task.isCompleted {
-                                // On macOS, a Text's .strikethrough is not drawn in a
-                                // widget until the link is hovered. Draw the rule as
-                                // its own view instead so every completed title has it.
-                                GeometryReader { geometry in
-                                    Rectangle()
-                                        .fill(Color.shixuWidgetSecondaryText)
-                                        .frame(width: geometry.size.width, height: 1)
-                                        .position(
-                                            x: geometry.size.width / 2,
-                                            y: geometry.size.height * 0.52
-                                        )
-                                }
-                                .allowsHitTesting(false)
-                            }
-                        }
+                    WidgetTaskTitle(task: task, fontSize: compact ? 12 : 12.5)
 
                     if !compact {
-                        metadata
+                        WidgetTaskMetadata(task: task, now: now)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -206,11 +180,58 @@ private struct WidgetTaskRow: View {
             .accessibilityHint("立即删除，不再确认")
         }
     }
+}
 
-    private var metadata: some View {
+private struct WidgetTaskTitle: View {
+    let task: TaskSnapshot
+    let fontSize: CGFloat
+
+    var body: some View {
+        Text(task.title)
+            .font(.system(size: fontSize, weight: .medium))
+            .foregroundStyle(task.isCompleted ? Color.shixuWidgetSecondaryText : Color.shixuWidgetText)
+            .lineLimit(1)
+            .overlay(alignment: .leading) {
+                if task.isCompleted {
+                    // On macOS, a Text's .strikethrough is not drawn in a
+                    // widget until the link is hovered. Draw the rule as
+                    // its own view instead so every completed title has it.
+                    GeometryReader { geometry in
+                        Rectangle()
+                            .fill(Color.shixuWidgetSecondaryText)
+                            .frame(width: geometry.size.width, height: 1)
+                            .position(
+                                x: geometry.size.width / 2,
+                                y: geometry.size.height * 0.52
+                            )
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+    }
+}
+
+private struct WidgetTaskMetadata: View {
+    let task: TaskSnapshot
+    let now: Date
+    var fontSize: CGFloat = 9.5
+    var includesDue = true
+    var dueOverride: String? = nil
+
+    private var isOverdue: Bool {
+        TaskDateText.isOverdue(task, now: now)
+    }
+
+    private var dueShortText: String? {
+        guard let due = task.dueDate else { return nil }
+        if isOverdue { return "已逾期" }
+        return task.dueHasTime ? TaskDateText.clock(due) : "全天"
+    }
+
+    var body: some View {
         HStack(spacing: 5) {
-            if let dueShortText {
-                Text(dueShortText)
+            if includesDue, let dueText = dueOverride ?? dueShortText {
+                Text(dueText)
                     .foregroundStyle(isOverdue ? Color.shixuWidgetDanger : Color.shixuWidgetSecondaryText)
                 Circle()
                     .fill(Color.shixuWidgetSecondaryText.opacity(0.72))
@@ -230,7 +251,7 @@ private struct WidgetTaskRow: View {
                     .monospacedDigit()
             }
         }
-        .font(.system(size: 9.5, weight: .medium))
+        .font(.system(size: fontSize, weight: .medium))
         .lineLimit(1)
     }
 }
@@ -518,4 +539,273 @@ private struct LargeTodayWidgetView: View {
             }
         }
     }
+}
+
+// MARK: - Extra Large
+
+private enum ExtraLargeMetrics {
+    static let rowLimit = 5
+    static let rowHeight: CGFloat = 31
+    static let rowGap: CGFloat = 3
+    static let checkSize: CGFloat = 18.5
+    static let columnGap: CGFloat = 16
+}
+
+private struct ExtraLargeTodayWidgetView: View {
+    let entry: ShixuEntry
+
+    private var digest: TodayDigest { entry.digest }
+    private var isUpcoming: Bool { digest.mode == .upcoming }
+
+    private var todayRows: [TaskSnapshot] {
+        switch digest.mode {
+        case .today:
+            let finished = digest.completedToday.sorted { lhs, rhs in
+                let left = lhs.completedAt ?? .distantPast
+                let right = rhs.completedAt ?? .distantPast
+                if left != right { return left < right }
+                return lhs.id.uuidString < rhs.id.uuidString
+            }
+            return Array((digest.activeTasks + finished).prefix(ExtraLargeMetrics.rowLimit))
+        case .upcoming:
+            return Array(digest.upcomingTasks.prefix(ExtraLargeMetrics.rowLimit))
+        case .empty:
+            return []
+        }
+    }
+
+    private var unscheduledRows: [TaskSnapshot] {
+        Array(digest.unscheduledTasks.prefix(ExtraLargeMetrics.rowLimit))
+    }
+
+    private var todayOverflow: Int {
+        switch digest.mode {
+        case .today:
+            max(0, digest.remainingCount - todayRows.filter { !$0.isCompleted }.count)
+        case .upcoming:
+            max(0, digest.upcomingTasks.count - todayRows.count)
+        case .empty:
+            0
+        }
+    }
+
+    private var unscheduledOverflow: Int {
+        max(0, digest.unscheduledTasks.count - unscheduledRows.count)
+    }
+
+    private var leftColumnTitle: String {
+        isUpcoming ? "即将到来" : "今日待办"
+    }
+
+    private var leftOverflowLabel: String {
+        isUpcoming ? "还有 \(todayOverflow) 项在后面" : "还有 \(todayOverflow) 项待办"
+    }
+
+    private var hasAnyRows: Bool {
+        !todayRows.isEmpty || !unscheduledRows.isEmpty
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            topStrip
+
+            Rectangle()
+                .fill(Color.shixuWidgetHairline.opacity(0.85))
+                .frame(height: 1)
+                .padding(.top, 8)
+                .padding(.bottom, 11)
+
+            HStack(alignment: .top, spacing: 0) {
+                taskColumn(
+                    title: leftColumnTitle,
+                    rows: todayRows,
+                    overflow: todayOverflow,
+                    overflowLabel: leftOverflowLabel,
+                    emptyTitle: "今天很轻",
+                    emptyMessage: "留一点空白给生活。",
+                    showsDay: isUpcoming
+                )
+
+                Rectangle()
+                    .fill(Color.shixuWidgetHairline.opacity(0.85))
+                    .frame(width: 1)
+                    .padding(.horizontal, ExtraLargeMetrics.columnGap)
+
+                taskColumn(
+                    title: "未安排事项",
+                    rows: unscheduledRows,
+                    overflow: unscheduledOverflow,
+                    overflowLabel: "还有 \(unscheduledOverflow) 项未安排",
+                    emptyTitle: "这里还空着",
+                    emptyMessage: "想到什么，记下来也不迟。",
+                    showsDay: false
+                )
+            }
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            footer
+        }
+        .padding(.horizontal, 22)
+        .padding(.vertical, 18)
+    }
+
+    private var topStrip: some View {
+        HStack(alignment: .center, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text("\(digest.remainingCount)")
+                    .font(.system(size: 46, weight: .semibold, design: .serif))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.shixuWidgetText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+                Text(widgetCountLabel(digest))
+                    .font(.system(size: 11.5, weight: .medium))
+                    .foregroundStyle(Color.shixuWidgetSecondaryText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+
+            headerAccessory
+                .padding(.leading, 12)
+
+            Spacer(minLength: 12)
+
+            Text(todayWidgetDate(entry.date))
+                .font(.system(size: 11.5, weight: .medium))
+                .foregroundStyle(Color.shixuWidgetSecondaryText)
+                .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder
+    private var headerAccessory: some View {
+        if digest.mode == .today {
+            WidgetProgressRing(done: digest.completedCount, total: digest.totalCount)
+        } else if digest.mode == .upcoming {
+            Image(systemName: "sunrise")
+                .font(.system(size: 20, weight: .medium))
+                .foregroundStyle(Color.shixuWidgetInk)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func taskColumn(
+        title: String,
+        rows: [TaskSnapshot],
+        overflow: Int,
+        overflowLabel: String,
+        emptyTitle: String,
+        emptyMessage: String,
+        showsDay: Bool
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title)
+                .font(.system(size: 15, weight: .semibold, design: .serif))
+                .foregroundStyle(Color.shixuWidgetText)
+                .padding(.bottom, 6)
+
+            if rows.isEmpty {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(emptyTitle)
+                        .font(.system(size: 13, weight: .semibold, design: .serif))
+                        .foregroundStyle(Color.shixuWidgetText)
+                    Text(emptyMessage)
+                        .font(.system(size: 11))
+                        .foregroundStyle(Color.shixuWidgetSecondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 4)
+                Spacer(minLength: 0)
+            } else {
+                VStack(alignment: .leading, spacing: ExtraLargeMetrics.rowGap) {
+                    ForEach(rows) { task in
+                        ExtraLargeColumnTaskRow(task: task, now: entry.date, showsDay: showsDay)
+                            .frame(height: ExtraLargeMetrics.rowHeight)
+                    }
+                }
+                if overflow > 0 {
+                    Text(overflowLabel)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundStyle(Color.shixuWidgetSecondaryText)
+                        .padding(.top, 5)
+                        .padding(.leading, 28)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var footer: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "hand.tap")
+                .font(.system(size: 10.5, weight: .medium))
+            Text(hasAnyRows ? "圆圈完成 · 标题打开 · 垃圾桶删除" : "点按打开，给今天记下一件事")
+                .font(.system(size: 10.5, weight: .medium))
+            Spacer(minLength: 8)
+            Image(systemName: "arrow.up.right")
+                .font(.system(size: 10.5, weight: .semibold))
+        }
+        .foregroundStyle(Color.shixuWidgetSecondaryText.opacity(0.85))
+        .padding(.top, 7)
+    }
+}
+
+private struct ExtraLargeColumnTaskRow: View {
+    let task: TaskSnapshot
+    let now: Date
+    let showsDay: Bool
+
+    private var dueOverride: String? {
+        guard showsDay, let due = task.dueDate else { return nil }
+        let day = extraLargeDayLabel(due, relativeTo: now)
+        return task.dueHasTime ? "\(day) \(TaskDateText.clock(due))" : "\(day) 全天"
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            WidgetCheckButton(task: task, size: ExtraLargeMetrics.checkSize)
+
+            Spacer()
+                .frame(width: 6)
+
+            Link(destination: ShixuDeepLink.url(for: .task(task.id))) {
+                VStack(alignment: .leading, spacing: 1) {
+                    WidgetTaskTitle(task: task, fontSize: 13)
+                    WidgetTaskMetadata(
+                        task: task,
+                        now: now,
+                        fontSize: 10,
+                        dueOverride: dueOverride
+                    )
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(task.title)，\(task.isCompleted ? "已完成" : "未完成")")
+            .accessibilityHint("在云中札记中打开任务")
+
+            Button(intent: DeleteTaskIntent(taskID: task.id.uuidString)) {
+                Image(systemName: "trash")
+                    .font(.system(size: 10.5, weight: .medium))
+                    .foregroundStyle(Color.shixuWidgetDanger)
+                    .frame(width: 24, height: 24)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("删除 \(task.title)")
+            .accessibilityHint("立即删除，不再确认")
+        }
+    }
+}
+
+private func extraLargeDayLabel(_ date: Date, relativeTo now: Date) -> String {
+    let calendar = Calendar.current
+    let target = calendar.startOfDay(for: date)
+    let today = calendar.startOfDay(for: now)
+    let delta = calendar.dateComponents([.day], from: today, to: target).day ?? 0
+    if delta == 1 { return "明天" }
+    let parts = calendar.dateComponents([.month, .day], from: date)
+    return "\(parts.month ?? 1)月\(parts.day ?? 1)日"
 }
