@@ -5,6 +5,7 @@ import WidgetKit
 struct SettingsView: View {
     @Environment(TaskStore.self) private var store
     @Environment(ReminderCenter.self) private var reminders
+    @Environment(AppearanceSettings.self) private var appearance
 
     @State private var didRefreshWidgets = false
 
@@ -12,6 +13,7 @@ struct SettingsView: View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: 22) {
                 header
+                appearanceCard
                 notificationCard
                 widgetCard
                 dataCard
@@ -38,6 +40,23 @@ struct SettingsView: View {
                     .foregroundStyle(Color.shixuInkSecondary)
             }
             Spacer()
+        }
+    }
+
+    private var appearanceCard: some View {
+        SettingsCard(title: "外观", systemImage: "circle.lefthalf.filled") {
+            HStack(spacing: 10) {
+                ForEach(ShixuAppearance.allCases) { option in
+                    AppearanceOptionButton(
+                        option: option,
+                        isSelected: appearance.selection == option
+                    ) {
+                        withAnimation(.easeOut(duration: 0.16)) {
+                            appearance.selection = option
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -221,6 +240,53 @@ struct SettingsView: View {
                         )
                 )
         }
+    }
+}
+
+private struct AppearanceOptionButton: View {
+    let option: ShixuAppearance
+    let isSelected: Bool
+    let action: () -> Void
+
+    @State private var isHovering = false
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: option.symbolName)
+                    .font(.system(size: 18, weight: .regular))
+                    .frame(height: 22)
+                Text(option.title)
+                    .font(.shixuUI(size: 13, weight: .medium))
+                    .lineLimit(1)
+            }
+            .foregroundStyle(isSelected ? Color.shixuInk : Color.shixuInkSecondary)
+            .frame(maxWidth: .infinity)
+            .frame(height: 80)
+            .background(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(background)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(isSelected ? Color.shixuInk.opacity(0.42) : Color.clear, lineWidth: 1.2)
+                    )
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovering = $0 }
+        .animation(.easeOut(duration: 0.14), value: isHovering)
+        .help("切换为\(option.title)")
+        .accessibilityLabel(option.title)
+        .accessibilityValue(isSelected ? "已选择" : "未选择")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private var background: Color {
+        if isSelected {
+            return Color.shixuSurfaceStrong.opacity(0.8)
+        }
+        return Color.shixuSurface.opacity(isHovering ? 0.9 : 0.55)
     }
 }
 

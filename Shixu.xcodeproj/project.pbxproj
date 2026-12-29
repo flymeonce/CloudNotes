@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		038883C757CC56EFF3BE7DC3 /* AppearanceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52B8FC8EEE07C61BD391355 /* AppearanceTests.swift */; };
 		0BECF46AF76EA1420B7E919E /* ShixuWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0871E7E98A6675358B1D24A0 /* ShixuWidgetBundle.swift */; };
 		0CF4EE9D52F37470ADD5C602 /* AppRouter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08AEDCAF61F95D3DB201D051 /* AppRouter.swift */; };
 		104A8434ED1BEB433EB4CD0B /* TaskList.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEAA45A44B155E79E828115C /* TaskList.swift */; };
@@ -38,11 +39,13 @@
 		8C08D9521E7BCB97ED38335A /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D6B81EB00FF91CED9A8FC98 /* RootView.swift */; };
 		8EEF0C61DC1FDCD64840F2D0 /* TaskStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = ADE455E6DE17C02FFFB9C0B8 /* TaskStoreTests.swift */; };
 		8FBD42BF995189167066791E /* ShixuCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 852BA30E2B096465E2EEAB5D /* ShixuCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		9173BF724AA173E33AC4EEB0 /* AppearanceSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 12D003822FFE24580ABB1748 /* AppearanceSettings.swift */; };
 		9300BF219C252330B7691ACC /* ShixuWidgetEntryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38997650E4F156C1F6B1B8CF /* ShixuWidgetEntryView.swift */; };
 		A23BCF450527110F4ED198BE /* ShixuCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 852BA30E2B096465E2EEAB5D /* ShixuCore.framework */; };
 		A44A5FF232E04087629E6413 /* DayRibbonView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2141773AB85530273205F21 /* DayRibbonView.swift */; };
 		ACB6BA2DF2B341E3EE4E46F6 /* TaskListPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E078E894A0FCFD2DA6BB2F6 /* TaskListPage.swift */; };
 		AE4BA0540F3A445D85CF8764 /* WidgetDigest.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1EA2C99F55475016350C5B31 /* WidgetDigest.swift */; };
+		BE129D0D2717E6F98D93D888 /* ShixuAppearance.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE0DCD11418809B124B6D1A2 /* ShixuAppearance.swift */; };
 		BF995BF0F4BCCAE3FC6278C3 /* DeleteTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */; };
 		CB37A9CC0C5F7973F0D1ABC3 /* TaskLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */; };
 		CC8D48F1D52B10B007610B2F /* DeleteTaskIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3EC2351630FEBC3AA5CB8CC7 /* DeleteTaskIntent.swift */; };
@@ -142,6 +145,7 @@
 		08AEDCAF61F95D3DB201D051 /* AppRouter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRouter.swift; sourceTree = "<group>"; };
 		0AA9B82385BD63FB0C8F639F /* ShixuWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ShixuWidget.entitlements; sourceTree = "<group>"; };
 		105B51DB65C96B4CA70240CD /* TaskMutations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskMutations.swift; sourceTree = "<group>"; };
+		12D003822FFE24580ABB1748 /* AppearanceSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceSettings.swift; sourceTree = "<group>"; };
 		1EA2C99F55475016350C5B31 /* WidgetDigest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetDigest.swift; sourceTree = "<group>"; };
 		1F1CF2CBED89032FA1E59C76 /* Shixu.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Shixu.entitlements; sourceTree = "<group>"; };
 		20C7EF1B9EB4099662FC0F80 /* ShixuAppIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShixuAppIntents.swift; sourceTree = "<group>"; };
@@ -171,9 +175,11 @@
 		9CE8B17B0EF0A1C87A2B6524 /* Shixu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Shixu.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20F1CE91B75469D3F70BFF7 /* ShixuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShixuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3E5B23B318B2D62FA319522 /* ShixuWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShixuWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A52B8FC8EEE07C61BD391355 /* AppearanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceTests.swift; sourceTree = "<group>"; };
 		A593BE65EE6395CABABE23FC /* ShixuTodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShixuTodayWidget.swift; sourceTree = "<group>"; };
 		ADE455E6DE17C02FFFB9C0B8 /* TaskStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStoreTests.swift; sourceTree = "<group>"; };
 		CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLogicTests.swift; sourceTree = "<group>"; };
+		CE0DCD11418809B124B6D1A2 /* ShixuAppearance.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShixuAppearance.swift; sourceTree = "<group>"; };
 		CEAA45A44B155E79E828115C /* TaskList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskList.swift; sourceTree = "<group>"; };
 		D4161D170D06C6563390F972 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
 		D7F830955AF0F8366BAA9B39 /* TaskInspectorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskInspectorView.swift; sourceTree = "<group>"; };
@@ -228,6 +234,7 @@
 		058D2651C91151E88CDD65F4 /* Theme */ = {
 			isa = PBXGroup;
 			children = (
+				CE0DCD11418809B124B6D1A2 /* ShixuAppearance.swift */,
 				872EEC2026570CBB819B4AFC /* ShixuTheme.swift */,
 			);
 			path = Theme;
@@ -236,6 +243,7 @@
 		3177350CEE5483E0A5906A8B /* ShixuTests */ = {
 			isa = PBXGroup;
 			children = (
+				A52B8FC8EEE07C61BD391355 /* AppearanceTests.swift */,
 				CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */,
 				ADE455E6DE17C02FFFB9C0B8 /* TaskStoreTests.swift */,
 				D4161D170D06C6563390F972 /* TestSupport.swift */,
@@ -323,6 +331,7 @@
 			isa = PBXGroup;
 			children = (
 				FD20E46E6F1E9DE0465C8F0A /* AppDelegate.swift */,
+				12D003822FFE24580ABB1748 /* AppearanceSettings.swift */,
 				08AEDCAF61F95D3DB201D051 /* AppRouter.swift */,
 				009551E533A1628A5E48B114 /* ReminderCenter.swift */,
 				F5CD02609106E6E0EFFD64B0 /* ShixuApp.swift */,
@@ -502,6 +511,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				038883C757CC56EFF3BE7DC3 /* AppearanceTests.swift in Sources */,
 				CB37A9CC0C5F7973F0D1ABC3 /* TaskLogicTests.swift in Sources */,
 				8EEF0C61DC1FDCD64840F2D0 /* TaskStoreTests.swift in Sources */,
 				EAEC3E54703F1BA200023640 /* TestSupport.swift in Sources */,
@@ -516,6 +526,7 @@
 				5CCBCFA709DD39F28DE5DB38 /* ListColor.swift in Sources */,
 				240979F5A14CD8324568A2A1 /* NotificationScheduler.swift in Sources */,
 				8663E290DC7C82B34E69DD48 /* SharedStore.swift in Sources */,
+				BE129D0D2717E6F98D93D888 /* ShixuAppearance.swift in Sources */,
 				2380AFEEBE2423104BCF23E6 /* ShixuTheme.swift in Sources */,
 				DCBECCBF188F8DE23B3D510C /* TaskDateText.swift in Sources */,
 				4AAF6641D27BE60D45F702C7 /* TaskIntentPerformer.swift in Sources */,
@@ -548,6 +559,7 @@
 				79EBC1363E310D35081EAAAB /* AddTaskSheet.swift in Sources */,
 				8BFD8C8FEA49CEBC83BB6D14 /* AppDelegate.swift in Sources */,
 				0CF4EE9D52F37470ADD5C602 /* AppRouter.swift in Sources */,
+				9173BF724AA173E33AC4EEB0 /* AppearanceSettings.swift in Sources */,
 				48997FCD5A32875BEAAE050E /* Components.swift in Sources */,
 				A44A5FF232E04087629E6413 /* DayRibbonView.swift in Sources */,
 				CC8D48F1D52B10B007610B2F /* DeleteTaskIntent.swift in Sources */,
@@ -628,7 +640,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -644,7 +656,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.7;
+				MARKETING_VERSION = 1.0.8;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -771,7 +783,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -793,7 +805,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.7;
+				MARKETING_VERSION = 1.0.8;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

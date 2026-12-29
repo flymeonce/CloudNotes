@@ -16,6 +16,37 @@ struct WindowDragArea: NSViewRepresentable {
     }
 }
 
+/// Native macOS sidebar glass. The material follows the window's effective
+/// appearance; making the window non-opaque lets `.behindWindow` blur the desktop
+/// and whatever sits behind 云中札记 instead of flattening into a solid fill.
+struct ShixuSidebarMaterial: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSVisualEffectView {
+        let view = SidebarEffectView()
+        configure(view)
+        return view
+    }
+
+    func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
+        configure(nsView)
+    }
+
+    private func configure(_ view: NSVisualEffectView) {
+        view.material = .sidebar
+        view.blendingMode = .behindWindow
+        view.state = .followsWindowActiveState
+        view.isEmphasized = false
+    }
+
+    private final class SidebarEffectView: NSVisualEffectView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            guard let window else { return }
+            window.isOpaque = false
+            window.backgroundColor = .clear
+        }
+    }
+}
+
 // MARK: Brand
 
 struct ShixuLogoMark: View {
@@ -230,30 +261,30 @@ private struct ShixuQuietButtonBody: View {
 }
 
 struct ShixuIconButtonStyle: ButtonStyle {
-    var isDarkSurface = false
+    var inSidebar = false
     var size: CGFloat = 30
 
     func makeBody(configuration: Configuration) -> some View {
-        ShixuIconButtonBody(configuration: configuration, isDarkSurface: isDarkSurface, size: size)
+        ShixuIconButtonBody(configuration: configuration, inSidebar: inSidebar, size: size)
     }
 }
 
 private struct ShixuIconButtonBody: View {
     let configuration: ButtonStyleConfiguration
-    let isDarkSurface: Bool
+    let inSidebar: Bool
     let size: CGFloat
     @State private var isHovering = false
 
     var body: some View {
         configuration.label
             .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(isDarkSurface ? Color.shixuSidebarSecondary : Color.shixuInkSecondary)
+            .foregroundStyle(inSidebar ? Color.shixuSidebarSecondary : Color.shixuInkSecondary)
             .frame(width: size, height: size)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
                     .fill(
-                        isDarkSurface
-                            ? Color.white.opacity(isHovering ? 0.1 : 0)
+                        inSidebar
+                            ? (isHovering ? Color.shixuSidebarHover : Color.clear)
                             : Color.shixuSurface.opacity(isHovering ? 1 : 0)
                     )
             )
@@ -318,15 +349,15 @@ struct CountBadge: View {
     private var foreground: Color {
         switch tone {
         case .sidebar: .shixuSidebarSecondary
-        case .sidebarSelected: .shixuChalkInk
+        case .sidebarSelected: .shixuSidebarSelectionText
         case .paper: .shixuInkSecondary
         }
     }
 
     private var background: Color {
         switch tone {
-        case .sidebar: .white.opacity(0.07)
-        case .sidebarSelected: .shixuChalkInk.opacity(0.1)
+        case .sidebar: Color.shixuSidebarText.opacity(0.07)
+        case .sidebarSelected: Color.shixuSidebarSelectionText.opacity(0.12)
         case .paper: .shixuSurface
         }
     }

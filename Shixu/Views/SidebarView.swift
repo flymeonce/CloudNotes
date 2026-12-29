@@ -46,7 +46,7 @@ struct SidebarView: View {
                         } label: {
                             Image(systemName: "plus")
                         }
-                        .buttonStyle(ShixuIconButtonStyle(isDarkSurface: true, size: 24))
+                        .buttonStyle(ShixuIconButtonStyle(inSidebar: true, size: 24))
                         .help("新建清单")
                         .accessibilityLabel("新建清单")
                     }
@@ -86,7 +86,10 @@ struct SidebarView: View {
             footer
         }
         .foregroundStyle(Color.shixuSidebarText)
-        .background(Color.shixuSidebar.ignoresSafeArea())
+        .background {
+            ShixuSidebarMaterial()
+                .ignoresSafeArea()
+        }
         .sheet(item: $listEditor) { request in
             ListEditorSheet(request: request)
                 .environment(store)
@@ -156,7 +159,7 @@ struct SidebarView: View {
                     Image(systemName: "gearshape")
                         .font(.system(size: 14, weight: .medium))
                 }
-                .buttonStyle(ShixuIconButtonStyle(isDarkSurface: true, size: 30))
+                .buttonStyle(ShixuIconButtonStyle(inSidebar: true, size: 30))
                 .help("设置（⌘,）")
                 .accessibilityLabel("设置")
             }
@@ -171,7 +174,7 @@ struct SidebarView: View {
             HStack(spacing: 8) {
                 Image(systemName: "bell.badge")
                     .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Color.shixuChalk)
+                    .foregroundStyle(Color.shixuSidebarText)
                     .frame(width: 22, height: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(reminders.statusTitle)
@@ -191,7 +194,7 @@ struct SidebarView: View {
                 HStack(spacing: 8) {
                     Image(systemName: reminders.isDenied ? "bell.slash" : "bell")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(reminders.isDenied ? Color.shixuSidebarSecondary : Color.shixuChalk)
+                        .foregroundStyle(reminders.isDenied ? Color.shixuSidebarSecondary : Color.shixuSidebarText)
                         .frame(width: 22, height: 28)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(reminders.statusTitle)
@@ -207,7 +210,7 @@ struct SidebarView: View {
                 .padding(.vertical, 4)
                 .background(
                     RoundedRectangle(cornerRadius: 9, style: .continuous)
-                        .fill(Color.white.opacity(reminders.isDenied ? 0 : 0.045))
+                        .fill(Color.shixuSidebarText.opacity(reminders.isDenied ? 0 : 0.055))
                 )
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
@@ -251,11 +254,11 @@ private struct SidebarRowButton<Leading: View>: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 leading()
-                    .foregroundStyle(isSelected ? Color.shixuChalkInk : Color.shixuSidebarSecondary)
+                    .foregroundStyle(isSelected ? Color.shixuSidebarSelectionText : Color.shixuSidebarSecondary)
                     .accessibilityHidden(true)
                 Text(title)
                     .font(.shixuUI(size: 13, weight: isSelected ? .semibold : .medium))
-                    .foregroundStyle(isSelected ? Color.shixuChalkInk : Color.shixuSidebarText.opacity(0.92))
+                    .foregroundStyle(isSelected ? Color.shixuSidebarSelectionText : Color.shixuSidebarText.opacity(0.92))
                     .lineLimit(1)
                 Spacer(minLength: 6)
                 if count > 0 {
@@ -266,7 +269,7 @@ private struct SidebarRowButton<Leading: View>: View {
             .frame(height: 35)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isSelected ? Color.shixuChalk : (isHovering ? Color.shixuSidebarHover : Color.clear))
+                    .fill(isSelected ? Color.shixuSidebarSelection : (isHovering ? Color.shixuSidebarHover : Color.clear))
             )
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }

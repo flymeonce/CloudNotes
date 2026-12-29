@@ -9,10 +9,15 @@ public extension Color {
         self.init(.sRGB, red: red, green: green, blue: blue, opacity: opacity)
     }
 
-    static func shixuAdaptive(light: UInt32, dark: UInt32) -> Color {
+    static func shixuAdaptive(
+        light: UInt32,
+        lightAlpha: Double = 1,
+        dark: UInt32,
+        darkAlpha: Double = 1
+    ) -> Color {
         Color(nsColor: NSColor(name: nil, dynamicProvider: { appearance in
             let isDark = appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            return NSColor(shixuHex: isDark ? dark : light)
+            return NSColor(shixuHex: isDark ? dark : light, alpha: isDark ? darkAlpha : lightAlpha)
         }))
     }
 
@@ -42,14 +47,21 @@ public extension Color {
     static let shixuDangerSoft = shixuAdaptive(light: 0xF2E3DE, dark: 0x3A2420)
     static let shixuWarning = shixuAdaptive(light: 0x6D6555, dark: 0xBDB29B)
 
-    // MARK: Sidebar
+    // MARK: Sidebar (drawn over the adaptive system sidebar material)
 
-    static let shixuSidebar = shixuAdaptive(light: 0x171716, dark: 0x0C0C0B)
-    static let shixuSidebarText = Color(shixuHex: 0xF3F1EA)
-    static let shixuSidebarSecondary = Color(shixuHex: 0xB8B5AD)
-    static let shixuSidebarMuted = Color(shixuHex: 0x83817A)
-    static let shixuSidebarHover = Color(shixuHex: 0x272623)
-    static let shixuSidebarLine = Color(shixuHex: 0x34332F)
+    static let shixuSidebarText = shixuAdaptive(light: 0x1D1C1A, dark: 0xF3F1EA)
+    static let shixuSidebarSecondary = shixuAdaptive(light: 0x5F5C57, dark: 0xBDBAB2)
+    static let shixuSidebarMuted = shixuAdaptive(light: 0x716E67, dark: 0x96938B)
+    static let shixuSidebarHover = shixuAdaptive(
+        light: 0x1C1C1A, lightAlpha: 0.065,
+        dark: 0xF4F2EA, darkAlpha: 0.085
+    )
+    static let shixuSidebarLine = shixuAdaptive(
+        light: 0x1C1C1A, lightAlpha: 0.1,
+        dark: 0xF4F2EA, darkAlpha: 0.1
+    )
+    static let shixuSidebarSelection = shixuAdaptive(light: 0x1D1C1A, dark: 0xF4F2EA)
+    static let shixuSidebarSelectionText = shixuAdaptive(light: 0xF9F8F4, dark: 0x181817)
 
     // MARK: Light marks on permanently dark surfaces
 

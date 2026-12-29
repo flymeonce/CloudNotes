@@ -9,6 +9,7 @@ struct ShixuApp: App {
     @State private var store: TaskStore
     @State private var router: AppRouter
     @State private var reminders: ReminderCenter
+    @State private var appearance: AppearanceSettings
 
     init() {
         let container: ModelContainer
@@ -25,6 +26,9 @@ struct ShixuApp: App {
         _store = State(initialValue: store)
         _router = State(initialValue: AppRouter())
         _reminders = State(initialValue: ReminderCenter())
+        let appearance = AppearanceSettings()
+        appearance.apply()
+        _appearance = State(initialValue: appearance)
     }
 
     var body: some Scene {
@@ -35,6 +39,7 @@ struct ShixuApp: App {
                 .environment(store)
                 .environment(router)
                 .environment(reminders)
+                .environment(appearance)
         }
         .defaultSize(width: 1280, height: 820)
         .windowStyle(.hiddenTitleBar)
@@ -48,6 +53,7 @@ struct ShixuApp: App {
                 .environment(store)
                 .environment(router)
                 .environment(reminders)
+                .environment(appearance)
         }
     }
 }

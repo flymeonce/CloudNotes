@@ -24,10 +24,10 @@ public enum ListColor: String, CaseIterable, Codable, Sendable, Identifiable {
         Color.shixuAdaptive(light: swatches.light, dark: swatches.dark)
     }
 
-    /// The sidebar is permanently dark in both system appearances, so its list
-    /// dots always need the light swatch instead of the light-mode colour.
+    /// The frosted sidebar follows the active light/dark appearance, so its list
+    /// dots use the same adaptive swatch as the rest of the window.
     public var sidebarColor: Color {
-        Color(shixuHex: swatches.dark)
+        color
     }
 
     public var name: String {
