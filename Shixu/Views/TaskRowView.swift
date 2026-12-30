@@ -50,6 +50,7 @@ struct TaskRowView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .shixuPointingHand()
             .accessibilityLabel("\(task.title)，\(task.isCompleted ? "已完成" : "未完成")")
             .accessibilityHint("打开任务详情")
         }

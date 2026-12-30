@@ -133,6 +133,7 @@ struct DayRibbonView: View {
                         .contentShape(Circle())
                     }
                     .buttonStyle(.plain)
+                    .shixuPointingHand()
                     .help("\(TaskDateText.clock(marker.dueDate, calendar: calendar)) · \(marker.task.title)")
                     .accessibilityLabel("\(TaskDateText.clock(marker.dueDate, calendar: calendar))，\(marker.task.title)")
                     .position(
@@ -184,6 +185,7 @@ struct DayRibbonView: View {
                     .background(Capsule().fill(Color.white.opacity(task.isCompleted ? 0.035 : 0.07)))
                 }
                 .buttonStyle(.plain)
+                .shixuPointingHand()
                 .help(task.title)
             }
             if allDayTasks.count > 3 {

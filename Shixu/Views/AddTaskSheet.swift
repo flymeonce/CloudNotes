@@ -188,6 +188,7 @@ struct AddTaskSheet: View {
                 .menuStyle(.borderlessButton)
                 .menuIndicator(.hidden)
                 .fixedSize()
+                .shixuPointingHand()
             }
             .padding(.vertical, 13)
 
@@ -214,6 +215,7 @@ struct AddTaskSheet: View {
                             .labelsHidden()
                             .datePickerStyle(.field)
                             .environment(\.locale, Locale(identifier: "zh_CN"))
+                            .shixuPointingHand()
                         Spacer(minLength: 4)
                         HStack(spacing: 5) {
                             Text("指定时间")
@@ -237,6 +239,7 @@ struct AddTaskSheet: View {
                             .labelsHidden()
                             .datePickerStyle(.field)
                             .environment(\.locale, Locale(identifier: "zh_CN"))
+                            .shixuPointingHand()
                     }
                 }
             }
@@ -270,6 +273,7 @@ struct AddTaskSheet: View {
                     .labelsHidden()
                     .datePickerStyle(.field)
                     .environment(\.locale, Locale(identifier: "zh_CN"))
+                    .shixuPointingHand()
 
                     if reminders.isDenied {
                         HStack(spacing: 6) {
@@ -280,6 +284,7 @@ struct AddTaskSheet: View {
                                 .font(.shixuUI(size: 11, weight: .semibold))
                                 .foregroundStyle(Color.shixuBrand)
                                 .buttonStyle(.plain)
+                                .shixuPointingHand()
                         }
                         .font(.shixuUI(size: 11))
                         .foregroundStyle(Color.shixuInkSecondary)
@@ -299,6 +304,7 @@ struct AddTaskSheet: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.segmented)
+                .shixuPointingHand()
                 .accessibilityLabel("任务优先级")
             }
             .padding(.vertical, 13)

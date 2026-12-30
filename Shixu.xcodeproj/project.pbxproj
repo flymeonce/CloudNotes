@@ -24,6 +24,7 @@
 		3FDA68EE9B3DCD7B8A2990F7 /* ShixuApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F5CD02609106E6E0EFFD64B0 /* ShixuApp.swift */; };
 		461E9E11BDE4395C6D821A9A /* ShixuAppIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C7EF1B9EB4099662FC0F80 /* ShixuAppIntents.swift */; };
 		48997FCD5A32875BEAAE050E /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C34121266F389A23FE6FA4B /* Components.swift */; };
+		48E5F9A065498753EC8AD8F0 /* ListColorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A549C276FC9028D75E629815 /* ListColorTests.swift */; };
 		4A850B03D81156AD713EDB74 /* ShixuCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 852BA30E2B096465E2EEAB5D /* ShixuCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		4AAF6641D27BE60D45F702C7 /* TaskIntentPerformer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 039645CEFD78A0FDDAA152A0 /* TaskIntentPerformer.swift */; };
 		4E5E981F3156282FCFD0BBC1 /* ShixuCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 852BA30E2B096465E2EEAB5D /* ShixuCore.framework */; };
@@ -176,6 +177,7 @@
 		A20F1CE91B75469D3F70BFF7 /* ShixuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ShixuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A3E5B23B318B2D62FA319522 /* ShixuWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ShixuWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		A52B8FC8EEE07C61BD391355 /* AppearanceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppearanceTests.swift; sourceTree = "<group>"; };
+		A549C276FC9028D75E629815 /* ListColorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListColorTests.swift; sourceTree = "<group>"; };
 		A593BE65EE6395CABABE23FC /* ShixuTodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShixuTodayWidget.swift; sourceTree = "<group>"; };
 		ADE455E6DE17C02FFFB9C0B8 /* TaskStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskStoreTests.swift; sourceTree = "<group>"; };
 		CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLogicTests.swift; sourceTree = "<group>"; };
@@ -244,6 +246,7 @@
 			isa = PBXGroup;
 			children = (
 				A52B8FC8EEE07C61BD391355 /* AppearanceTests.swift */,
+				A549C276FC9028D75E629815 /* ListColorTests.swift */,
 				CAC6148668C1A3486231BCEC /* TaskLogicTests.swift */,
 				ADE455E6DE17C02FFFB9C0B8 /* TaskStoreTests.swift */,
 				D4161D170D06C6563390F972 /* TestSupport.swift */,
@@ -512,6 +515,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				038883C757CC56EFF3BE7DC3 /* AppearanceTests.swift in Sources */,
+				48E5F9A065498753EC8AD8F0 /* ListColorTests.swift in Sources */,
 				CB37A9CC0C5F7973F0D1ABC3 /* TaskLogicTests.swift in Sources */,
 				8EEF0C61DC1FDCD64840F2D0 /* TaskStoreTests.swift in Sources */,
 				EAEC3E54703F1BA200023640 /* TestSupport.swift in Sources */,
@@ -640,7 +644,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -656,7 +660,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.8;
+				MARKETING_VERSION = 1.0.9;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -783,7 +787,7 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 10;
+				CURRENT_PROJECT_VERSION = 11;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = NO;
@@ -805,7 +809,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 1.0.8;
+				MARKETING_VERSION = 1.0.9;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

@@ -6,6 +6,11 @@ public enum ListColor: String, CaseIterable, Codable, Sendable, Identifiable {
     case stone
     case sand
     case mist
+    case rose
+    case coral
+    case amber
+    case mint
+    case sky
 
     public var id: String { rawValue }
 
@@ -16,6 +21,11 @@ public enum ListColor: String, CaseIterable, Codable, Sendable, Identifiable {
         case .stone: (0x6B5238, 0xD0B69B)
         case .sand: (0x87652F, 0xE0C18A)
         case .mist: (0x63507A, 0xC8B8DD)
+        case .rose: (0xD44D79, 0xF4A7C2)
+        case .coral: (0xDD5A45, 0xFFB09E)
+        case .amber: (0xC2780B, 0xF4C56A)
+        case .mint: (0x1B9468, 0x8ADCB1)
+        case .sky: (0x2479CC, 0x83C8FF)
         }
     }
 
@@ -37,6 +47,11 @@ public enum ListColor: String, CaseIterable, Codable, Sendable, Identifiable {
         case .stone: "岩棕"
         case .sand: "暖砂"
         case .mist: "雾紫"
+        case .rose: "樱粉"
+        case .coral: "珊瑚"
+        case .amber: "琥珀"
+        case .mint: "薄荷"
+        case .sky: "晴空"
         }
     }
 }

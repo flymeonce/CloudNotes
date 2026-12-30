@@ -450,6 +450,7 @@ private struct TaskSectionView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .shixuPointingHand()
                 .accessibilityLabel("\(section.title)，\(section.tasks.count) 项，\(isExpanded ? "点击收起" : "点击展开")")
             } else {
                 headerContent

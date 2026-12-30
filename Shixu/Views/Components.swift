@@ -16,6 +16,103 @@ struct WindowDragArea: NSViewRepresentable {
     }
 }
 
+// MARK: Pointer
+
+extension View {
+    /// Shows the macOS pointing-hand cursor while the pointer is over a clickable view.
+    @ViewBuilder
+    func shixuPointingHand(_ isActive: Bool = true) -> some View {
+        if isActive {
+            modifier(ShixuPointingHandModifier())
+        } else {
+            self
+        }
+    }
+}
+
+private struct ShixuPointingHandModifier: ViewModifier {
+    @State private var regionID = UUID()
+
+    func body(content: Content) -> some View {
+        content
+            .onHover { isInside in
+                ShixuPointerCursorController.shared.setHovered(regionID, isInside)
+            }
+            .onDisappear {
+                ShixuPointerCursorController.shared.setHovered(regionID, false)
+            }
+    }
+}
+
+/// SwiftUI resets the cursor while controls update their hover state, so keep the
+/// hand cursor active while any registered clickable region is under the pointer.
+@MainActor
+private final class ShixuPointerCursorController {
+    static let shared = ShixuPointerCursorController()
+
+    private var hoveredRegions: Set<UUID> = []
+    private var cursorTimer: Timer?
+    private var resignationObserver: NSObjectProtocol?
+
+    private init() {
+        resignationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didResignActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            Task { @MainActor in
+                self?.reset()
+            }
+        }
+    }
+
+    func setHovered(_ id: UUID, _ isHovered: Bool) {
+        if isHovered {
+            hoveredRegions.insert(id)
+            startCursor()
+        } else {
+            hoveredRegions.remove(id)
+            guard hoveredRegions.isEmpty else { return }
+            // Moving directly between two controls briefly empties the set;
+            // defer the reset so the hand cursor does not flicker.
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.hoveredRegions.isEmpty else { return }
+                self.stopCursor()
+            }
+        }
+    }
+
+    private func startCursor() {
+        if NSCursor.current !== NSCursor.pointingHand {
+            NSCursor.pointingHand.set()
+        }
+        guard cursorTimer == nil else { return }
+        let timer = Timer(timeInterval: 0.03, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, !self.hoveredRegions.isEmpty else { return }
+                if NSCursor.current !== NSCursor.pointingHand {
+                    NSCursor.pointingHand.set()
+                }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        cursorTimer = timer
+    }
+
+    private func stopCursor() {
+        cursorTimer?.invalidate()
+        cursorTimer = nil
+        if NSCursor.current !== NSCursor.arrow {
+            NSCursor.arrow.set()
+        }
+    }
+
+    private func reset() {
+        hoveredRegions.removeAll()
+        stopCursor()
+    }
+}
+
 /// Native macOS sidebar glass. The material follows the window's effective
 /// appearance; making the window non-opaque lets `.behindWindow` blur the desktop
 /// and whatever sits behind 云中札记 instead of flattening into a solid fill.
@@ -190,6 +287,7 @@ struct ShixuCheckButton: View {
             .scaleEffect(isHovering ? 1.06 : 1)
         }
         .buttonStyle(.plain)
+        .shixuPointingHand()
         .onHover { isHovering = $0 }
         .animation(.snappy(duration: 0.22), value: isOn)
         .animation(.easeOut(duration: 0.12), value: isHovering)
@@ -228,6 +326,7 @@ private struct ShixuPrimaryButtonBody: View {
             .scaleEffect(configuration.isPressed ? 0.975 : 1)
             .opacity(configuration.isPressed ? 0.9 : 1)
             .onHover { isHovering = $0 }
+            .shixuPointingHand(isEnabled)
             .animation(.easeOut(duration: 0.14), value: isHovering)
             .animation(.snappy(duration: 0.16), value: configuration.isPressed)
     }
@@ -256,6 +355,7 @@ private struct ShixuQuietButtonBody: View {
             )
             .opacity(configuration.isPressed ? 0.7 : 1)
             .onHover { isHovering = $0 }
+            .shixuPointingHand(isEnabled)
             .animation(.easeOut(duration: 0.12), value: isHovering)
     }
 }
@@ -273,6 +373,7 @@ private struct ShixuIconButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let inSidebar: Bool
     let size: CGFloat
+    @Environment(\.isEnabled) private var isEnabled
     @State private var isHovering = false
 
     var body: some View {
@@ -290,6 +391,7 @@ private struct ShixuIconButtonBody: View {
             )
             .opacity(configuration.isPressed ? 0.65 : 1)
             .onHover { isHovering = $0 }
+            .shixuPointingHand(isEnabled)
             .animation(.easeOut(duration: 0.12), value: isHovering)
     }
 }
@@ -305,6 +407,7 @@ struct ShixuChipButtonStyle: ButtonStyle {
 private struct ShixuChipButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let isSelected: Bool
+    @Environment(\.isEnabled) private var isEnabled
     @State private var isHovering = false
 
     var body: some View {
@@ -319,6 +422,7 @@ private struct ShixuChipButtonBody: View {
             )
             .opacity(configuration.isPressed ? 0.72 : 1)
             .onHover { isHovering = $0 }
+            .shixuPointingHand(isEnabled)
             .animation(.easeOut(duration: 0.12), value: isHovering)
     }
 }
@@ -473,6 +577,7 @@ struct ShixuSwitchToggleStyle: ToggleStyle {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .shixuPointingHand()
         .accessibilityValue(configuration.isOn ? "开启" : "关闭")
     }
 }

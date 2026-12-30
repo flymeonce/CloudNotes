@@ -274,6 +274,7 @@ private struct AppearanceOptionButton: View {
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(.plain)
+        .shixuPointingHand()
         .onHover { isHovering = $0 }
         .animation(.easeOut(duration: 0.14), value: isHovering)
         .help("切换为\(option.title)")

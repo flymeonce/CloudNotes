@@ -215,6 +215,7 @@ struct SidebarView: View {
                 .contentShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
             }
             .buttonStyle(.plain)
+            .shixuPointingHand()
             .help(reminders.isDenied ? "打开系统通知设置" : "允许云中札记发送到期提醒")
             .accessibilityLabel("\(reminders.statusTitle)，\(reminders.statusDetail)")
         }
@@ -274,6 +275,7 @@ private struct SidebarRowButton<Leading: View>: View {
             .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         }
         .buttonStyle(.plain)
+        .shixuPointingHand()
         .onHover { isHovering = $0 }
         .animation(.easeOut(duration: 0.13), value: isHovering)
         .animation(.easeOut(duration: 0.16), value: isSelected)

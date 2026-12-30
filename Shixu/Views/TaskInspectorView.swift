@@ -81,6 +81,7 @@ private struct TaskInspectorContent: View {
                     .background(Capsule().fill(Color.shixuSurface))
                 }
                 .buttonStyle(.plain)
+                .shixuPointingHand()
                 .help("回到上级任务")
             } else {
                 Text("任务详情")
@@ -239,6 +240,7 @@ private struct TaskInspectorContent: View {
             .menuStyle(.borderlessButton)
             .menuIndicator(.hidden)
             .fixedSize()
+            .shixuPointingHand()
             .accessibilityLabel("所属清单：\(task.list?.name ?? "未分类")")
         }
     }
@@ -275,6 +277,7 @@ private struct TaskInspectorContent: View {
                         .labelsHidden()
                         .datePickerStyle(.field)
                         .environment(\.locale, Locale(identifier: "zh_CN"))
+                        .shixuPointingHand()
                         Spacer(minLength: 4)
                         HStack(spacing: 5) {
                             Text("指定时间")
@@ -295,6 +298,7 @@ private struct TaskInspectorContent: View {
                         .labelsHidden()
                         .datePickerStyle(.field)
                         .environment(\.locale, Locale(identifier: "zh_CN"))
+                        .shixuPointingHand()
                     }
                     ShixuFlowLayout(spacing: 6) {
                         ForEach(quickDueChoices, id: \.title) { choice in
@@ -435,6 +439,7 @@ private struct TaskInspectorContent: View {
                     .labelsHidden()
                     .datePickerStyle(.field)
                     .environment(\.locale, Locale(identifier: "zh_CN"))
+                    .shixuPointingHand()
 
                     ShixuFlowLayout(spacing: 6) {
                         ForEach(Array(reminderQuickOptions.enumerated()), id: \.offset) { _, option in
@@ -489,6 +494,7 @@ private struct TaskInspectorContent: View {
             .font(.shixuUI(size: 11, weight: .semibold))
             .foregroundStyle(Color.shixuBrand)
             .buttonStyle(.plain)
+            .shixuPointingHand()
         }
         .foregroundStyle(Color.shixuInkSecondary)
     }
@@ -610,6 +616,7 @@ private struct TaskInspectorContent: View {
             }
             .labelsHidden()
             .pickerStyle(.segmented)
+            .shixuPointingHand()
             .accessibilityLabel("任务优先级")
         }
     }
@@ -669,6 +676,7 @@ private struct TaskInspectorContent: View {
                     .font(.shixuUI(size: 11, weight: .semibold))
                     .foregroundStyle(Color.shixuBrand)
                     .buttonStyle(.plain)
+                    .shixuPointingHand()
                 }
             }
             .padding(.horizontal, 9)
@@ -719,6 +727,7 @@ private struct TaskInspectorContent: View {
                     .frame(height: 29)
             }
             .buttonStyle(.plain)
+            .shixuPointingHand()
             .accessibilityLabel("删除任务")
         }
     }
@@ -777,6 +786,7 @@ private struct InspectorSubtaskRow: View {
                     .frame(width: 22, height: 24)
             }
             .buttonStyle(.plain)
+            .shixuPointingHand()
             .help("打开子任务")
             .accessibilityLabel("打开子任务 \(subtask.title)")
 
@@ -792,6 +802,7 @@ private struct InspectorSubtaskRow: View {
                         .frame(width: 22, height: 24)
                 }
                 .buttonStyle(.plain)
+                .shixuPointingHand()
                 .help("删除子任务")
                 .accessibilityLabel("删除子任务")
                 .transition(.opacity)

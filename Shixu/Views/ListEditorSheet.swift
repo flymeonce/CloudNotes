@@ -17,6 +17,11 @@ struct ListEditorSheet: View {
     @State private var color: ListColor = .slate
     @FocusState private var isNameFocused: Bool
 
+    private let colorColumns = Array(
+        repeating: GridItem(.flexible(), spacing: 12),
+        count: 5
+    )
+
     private var editingList: TaskList? {
         request.listID.flatMap { store.list(id: $0) }
     }
@@ -73,7 +78,7 @@ struct ListEditorSheet: View {
                 Text("颜色")
                     .font(.shixuUI(size: 11.5, weight: .semibold))
                     .foregroundStyle(Color.shixuInkSecondary)
-                HStack(spacing: 14) {
+                LazyVGrid(columns: colorColumns, spacing: 12) {
                     ForEach(ListColor.allCases) { choice in
                         Button {
                             color = choice
@@ -93,10 +98,13 @@ struct ListEditorSheet: View {
                                 Circle()
                                     .stroke(color == choice ? Color.shixuInk : Color.clear, lineWidth: 1.5)
                             )
+                            .contentShape(Circle())
                         }
                         .buttonStyle(.plain)
+                        .shixuPointingHand()
                         .help(choice.name)
                         .accessibilityLabel("颜色：\(choice.name)")
+                        .accessibilityValue(color == choice ? "已选择" : "未选择")
                         .accessibilityAddTraits(color == choice ? .isSelected : [])
                     }
                 }

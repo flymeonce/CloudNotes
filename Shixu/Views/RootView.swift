@@ -330,6 +330,7 @@ private struct DetailTopBar: View {
                             .foregroundStyle(Color.shixuInkTertiary)
                     }
                     .buttonStyle(.plain)
+                    .shixuPointingHand()
                     .help("清空搜索")
                     .accessibilityLabel("清空搜索")
                 } else if isSearchFocused {
